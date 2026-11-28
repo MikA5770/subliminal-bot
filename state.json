@@ -27,7 +27,8 @@
     "chompers",
     "pendulum",
     "overflow",
-    "fill"
+    "fill",
+    "split"
   ],
   "episodes": {
     "multiply": 2,
@@ -39,7 +40,7 @@
     "bricks": 1,
     "war": 2,
     "trail": 2,
-    "split": 1,
+    "split": 2,
     "glass": 2,
     "press": 2,
     "portal": 1,
