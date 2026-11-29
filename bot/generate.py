@@ -165,16 +165,16 @@ def platform_version(page, src, handle, dst, plat):
         filt += f";[3]format=rgba[w];[b][w]overlay={wx}:{wy}:shortest=1[o0]"
     else:
         filt += ";[b]null[o0]"
-    # TikTok et Instagram repassent la vidéo à 30 i/s en sautant des images (saccades) : on livre nous-mêmes du 30 i/s,
-    # chaque image fusionnant 2 images du rendu à 60 i/s (léger flou de bouger, mouvement plus doux). YouTube garde le 60 i/s.
-    out_fps = FPS if plat == "youtube" else 30
-    filt += f";[o0]tmix=frames=2:weights='1 1',fps={out_fps}[o]" if out_fps != FPS else ";[o0]null[o]"
+    # 60 i/s sur toutes les plateformes, en Full HD, avec le débit le plus haut que chacune accepte
+    out_fps = FPS
+    filt += ";[o0]null[o]"
     gop = max(1, out_fps // 2)
+    maxrate, bufsize = MAXRATE[plat]
     subprocess.run(inputs + ["-filter_complex", filt, "-map", "[o]", "-map", "0:a?",
                              # réglages recommandés par Instagram : profil High, 2 B-frames, GOP fermé = moitié des i/s, débit élevé
                              "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-profile:v", "high", "-bf", "2",
                              "-g", str(gop), "-keyint_min", str(gop), "-sc_threshold", "0", "-flags", "+cgop",
-                             "-maxrate", "16M", "-bufsize", "32M", "-pix_fmt", "yuv420p", "-r", str(out_fps),
+                             "-maxrate", maxrate, "-bufsize", bufsize, "-pix_fmt", "yuv420p", "-r", str(out_fps),
                              "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
                              "-shortest", "-movflags", "+faststart", str(dst)], check=True)
     if png:
@@ -182,34 +182,41 @@ def platform_version(page, src, handle, dst, plat):
     mask.unlink()
 
 
-# Les vidéos sont hébergées en pièces jointes de release GitHub (2 Go max), mais Buffer refuse
-# les vidéos Instagram de 300 Mo ou plus : on vise 280 Mio (environ 294 Mo) pour garder une marge
-MAX_BYTES = 280 * 1024 * 1024
+# Débit vidéo maximal par plateforme (plafond, mémoire tampon). Instagram (via Buffer) exige moins de 25 Mb/s :
+# tampon égal au plafond pour que même les pointes restent dessous. TikTok et YouTube acceptent bien plus.
+MAXRATE = {"instagram": ("24M", "24M"), "tiktok": ("30M", "60M"), "youtube": ("40M", "80M")}
+
+# Taille maximale par fichier. Hébergement en pièces jointes de release GitHub : 2 Go max.
+# Buffer refuse les vidéos Instagram de 300 Mo ou plus (280 Mio, environ 294 Mo, pour garder une marge)
+# et les vidéos TikTok de plus de 1 Go (950 Mio). YouTube et la version d'origine : 950 Mio aussi.
+MAX_BYTES = {"instagram": 280 * 1024 * 1024}
+DEFAULT_MAX_BYTES = 950 * 1024 * 1024
 
 
-def fit_size(mp4, dur):
-    """Compression minimale, seulement si la vidéo dépasse MAX_BYTES : même qualité CRF 19,
+def fit_size(mp4, dur, plat=None):
+    """Compression minimale, seulement si la vidéo dépasse la taille maximale de sa plateforme : même qualité CRF 19,
     encodeur plus efficace (preset medium) et débit plafonné juste ce qu'il faut pour passer sous la limite.
     Une vidéo déjà assez légère n'est pas touchée."""
+    limit = MAX_BYTES.get(plat, DEFAULT_MAX_BYTES)
     size = mp4.stat().st_size
-    if size <= MAX_BYTES:
+    if size <= limit:
         return
     tmp = mp4.with_name(mp4.stem + "_fit.mp4")
     audio_kbps = 192
     budget = 0.97  # le plafond est une moyenne : petite marge en plus
     for _ in range(4):
-        kbps = int(MAX_BYTES * 8 / 1000 / max(dur, 1) * budget) - audio_kbps
+        kbps = int(limit * 8 / 1000 / max(dur, 1) * budget) - audio_kbps
         subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-i", str(mp4), "-map", "0:v", "-map", "0:a?",
                         "-c:v", "libx264", "-preset", "medium", "-crf", "19",
                         "-maxrate", f"{kbps}k", "-bufsize", f"{kbps * 2}k", "-pix_fmt", "yuv420p",
                         "-c:a", "copy", "-g", "15", "-bf", "2", "-flags", "+cgop", "-movflags", "+faststart", str(tmp)], check=True)
-        if tmp.stat().st_size <= MAX_BYTES:
+        if tmp.stat().st_size <= limit:
             print(f"Compression : {mp4.name} {size / 2**20:.1f} Mo -> {tmp.stat().st_size / 2**20:.1f} Mo (plafond {kbps} kb/s)")
             tmp.replace(mp4)
             return
         budget *= 0.9
     tmp.unlink(missing_ok=True)
-    raise RuntimeError(f"{mp4.name} reste au-dessus de {MAX_BYTES // 2**20} Mo même compressée")
+    raise RuntimeError(f"{mp4.name} reste au-dessus de {limit // 2**20} Mo même compressée")
 
 
 TEASERS = ["WAIT FOR IT", "WATCH THE END", "IT ENDS LIKE THIS", "DON'T SCROLL"]
@@ -396,8 +403,9 @@ def main():
             platform_version(page, mp4, h, dst, plat)
             files[plat] = dst.name
         browser.close()
-        for f in [mp4, *(out / n for n in files.values())]:
-            fit_size(f, dur)
+        fit_size(mp4, dur)
+        for plat, n in files.items():
+            fit_size(out / n, dur, plat)
         if errors:
             raise RuntimeError("Erreurs dans le moteur : " + "; ".join(errors))
 
