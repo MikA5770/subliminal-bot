@@ -85,7 +85,10 @@ jobs:
       - name: Enregistrer l'historique
         if: env.PUBLISH == 'true'
         run: |
+          git config user.name "subliminal-bot"
+          git config user.email "subliminal-bot@users.noreply.github.com"
           git add state.json ideas.json battles.json
-          git commit -q -m "Épisode créé" || exit 0
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Épisode créé"
           git pull -q --rebase origin "${GITHUB_REF_NAME}"
           git push -q origin "HEAD:${GITHUB_REF_NAME}"
