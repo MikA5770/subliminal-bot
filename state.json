@@ -28,7 +28,8 @@
     "pendulum",
     "overflow",
     "fill",
-    "split"
+    "split",
+    "clubwar"
   ],
   "episodes": {
     "multiply": 2,
@@ -48,7 +49,8 @@
     "spinners": 1,
     "chompers": 1,
     "overflow": 1,
-    "fill": 1
+    "fill": 1,
+    "clubwar": 1
   },
   "words": [],
   "battle_day": "2026-11-18"
