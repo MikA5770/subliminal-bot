@@ -182,8 +182,9 @@ def platform_version(page, src, handle, dst, plat):
     mask.unlink()
 
 
-# GitHub refuse les fichiers de plus de 100 Mo sur la branche media : on vise 95 Mo pour garder une marge
-MAX_BYTES = 95 * 1024 * 1024
+# Les vidéos sont hébergées en pièces jointes de release GitHub (2 Go max), mais Buffer refuse
+# les vidéos Instagram de 300 Mo ou plus : on vise 280 Mio (environ 294 Mo) pour garder une marge
+MAX_BYTES = 280 * 1024 * 1024
 
 
 def fit_size(mp4, dur):

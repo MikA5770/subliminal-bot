@@ -64,21 +64,15 @@ jobs:
                   e.write("DRAFT=" + ("1" if envoi == "brouillon" else "0") + "\n")
           PY
 
-      - name: Héberger la vidéo (branche media)
+      - name: Héberger la vidéo (pièce jointe de la release « videos »)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           FILES=$(python -c "import json;p=json.load(open('out/post.json'));print(' '.join(sorted(set(p.get('files',{}).values())|{p['file']})))")
-          git config --global user.name "subliminal-bot"
-          git config --global user.email "subliminal-bot@users.noreply.github.com"
-          REMOTE="https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-          mkdir -p /tmp/media && cd /tmp/media
-          if git clone -q --depth 1 --branch media "$REMOTE" repo 2>/dev/null; then cd repo; else mkdir repo && cd repo && git init -q && git remote add origin "$REMOTE"; fi
-          for f in $FILES; do test -f "$GITHUB_WORKSPACE/out/$f" && cp "$GITHUB_WORKSPACE/out/$f" .; done
-          ls -1t *.mp4 | tail -n +17 | xargs -r rm -f
-          git checkout -q --orphan fresh
-          git add -A && git commit -q -m "media perso"
-          git push -q -f origin fresh:media
-          BASE="https://raw.githubusercontent.com/${{ github.repository }}/media/"
-          for f in $FILES; do test -f "$GITHUB_WORKSPACE/out/$f" || continue; for i in $(seq 1 30); do curl -sfI "$BASE$f" > /dev/null && break; sleep 10; done; done
+          PRESENT=""; for f in $FILES; do test -f "out/$f" && PRESENT="$PRESENT $f"; done
+          cd out
+          BASE=$(bash "$GITHUB_WORKSPACE/bot/host.sh" $PRESENT)
           MAIN=$(python -c "import json;p=json.load(open('$GITHUB_WORKSPACE/out/post.json'));f=p['files'] if p.get('files') else {};import os;print(f.get('tiktok') if not os.path.exists('$GITHUB_WORKSPACE/out/'+p['file']) else p['file'])")
           echo "VIDEO_URL=$BASE$MAIN" >> "$GITHUB_ENV"
           URLS=$(python -c "import json,sys;p=json.load(open(sys.argv[2]));print(json.dumps({k:sys.argv[1]+v for k,v in p.get('files',{}).items()}))" "$BASE" "$GITHUB_WORKSPACE/out/post.json")

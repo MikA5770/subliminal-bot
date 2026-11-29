@@ -8,7 +8,7 @@ Deux fois par jour, ce robot crée une nouvelle vidéo « satisfaisante », puis
 2. **Variation.** Il tire au hasard l'accroche, l'instrument, la mélodie, le mot secret (mode Mystery) et parfois les couleurs.
 3. **Contrôle qualité.** Il simule jusqu'à 40 parties et garde la plus intéressante : victoire de justesse, Color War serrée sans égalité, durée correcte.
 4. **Vidéo.** Il fabrique le MP4 en 1080 × 1920, avec le son et le numéro d'épisode de la série.
-5. **Hébergement.** Il dépose la vidéo sur la branche `media` du dépôt. Seules les 8 dernières sont gardées.
+5. **Hébergement.** Il dépose la vidéo en pièce jointe de la release `videos` du dépôt (jusqu'à 280 Mio par vidéo, limite fixée par Instagram). Seuls les 16 fichiers les plus récents sont gardés.
 6. **Publication.** Il programme la publication dans Buffer sur les 3 réseaux, avec la légende et les hashtags.
 
 ## Installation (une seule fois)
