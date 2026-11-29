@@ -1,6 +1,5 @@
 {
   "history": [
-    "multiply",
     "grow",
     "battle",
     "pendulum",
@@ -29,7 +28,8 @@
     "overflow",
     "fill",
     "split",
-    "clubwar"
+    "clubwar",
+    "oval"
   ],
   "episodes": {
     "multiply": 2,
@@ -50,7 +50,8 @@
     "chompers": 1,
     "overflow": 1,
     "fill": 1,
-    "clubwar": 1
+    "clubwar": 1,
+    "oval": 1
   },
   "words": [],
   "battle_day": "2026-11-18"
