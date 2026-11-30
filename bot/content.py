@@ -340,6 +340,8 @@ def platform_captions(mode, ep, hook, override=None):
            "question": m["question"], "hook_lc": hook.rstrip(".").lower()}
     extra = (override or {}).get("tags", [])
     note = "\n\nSimulation, not a prediction." if mode == "battle" else ""
+    if (override or {}).get("note"):
+        note = "\n\n" + override["note"] + note
     if mode in BURST_KEYWORD:
         # mot-clé à commenter : le levier n°1 des commentaires (693 sur la vidéo de référence)
         note += "\n\nMade it to the end? Comment BOOM 💥"

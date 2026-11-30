@@ -33,6 +33,14 @@ def load_state():
     return {"history": [], "episodes": {}, "words": []}
 
 
+ANIMALS = {"duck": "duck", "cat": "cat", "dog": "dog", "goat": "goat", "cow": "cow", "chicken": "chicken",
+           "pig": "pig", "sheep": "sheep", "frog": "frog"}
+# mélodies très connues et libres de droits (domaine public)
+TUNES = {"elise": "Für Elise", "ode": "Ode to Joy", "jingle": "Jingle Bells", "turkish": "Turkish March", "mountain": "In the Hall of the Mountain King",
+         "birthday": "Happy Birthday", "merry": "We Wish You a Merry Christmas", "entertainer": "The Entertainer", "twinkle": "Twinkle Twinkle",
+         "canon": "Canon in D", "nachtmusik": "Eine kleine Nachtmusik"}
+FUN_MODES = {"rings", "grow", "pendulum", "bricks", "overflow", "fill", "split", "crusher", "press", "grinder",
+             "stamps", "twin", "blender", "hunters", "spinners", "chompers"}
 # formats abandonnés : les moins likés sur la chaîne (likes pour 100 vues)
 DROPPED = {"multiply", "war", "glass", "trail", "flags", "piano", "maze", "reveal"}
 THEMES = ["night", "dusk", "ocean", "sunset", "mint", "rose", "sky"]
@@ -75,6 +83,16 @@ def pick_options(mode, state):
                         "hp": f"Every hit hurts. Last {who} alive wins"}[opts["kind"]]
     if mode in BURST_MODES:
         opts["inst"] = "piano"  # vraies notes de piano (échantillons CC0)
+    # Sons rigolos : une mélodie célèbre (domaine public) jouée note après note par un animal. Le côté ridicule fait réagir.
+    if mode in FUN_MODES and (os.environ.get("ANIMAL") or random.random() < 0.6):
+        animal = os.environ.get("ANIMAL") or random.choice(list(ANIMALS))
+        tune = os.environ.get("TUNE") or random.choice(list(TUNES))
+        opts["inst"], opts["mel"] = animal, tune
+        opts["fun"] = f"{TUNES[tune]}, played by a {ANIMALS[animal]}"
+        if random.random() < 0.6:
+            opts["hook"] = random.choice([f"{TUNES[tune]} but every note is a {ANIMALS[animal]}",
+                                          f"Every bounce is a {ANIMALS[animal]}. Guess the song",
+                                          f"Turn your sound on. Every hit is a {ANIMALS[animal]}"])
     if mode in ("piano", "pendulum"):
         opts["mel"] = random.choice([x for x in MELODIES if x != "run"])
     elif mode == "glass":
@@ -355,6 +373,11 @@ def main():
     if mode in ("flagwar", "clubwar"):
         kind = {"gap": "last one inside the circle wins", "sumo": "sumo battle, the ring shrinks", "hp": "every hit hurts"}[opts["kind"]]
         override = {"keyword": f"{'Football clubs' if mode == 'clubwar' else 'Country flags'} battle, {kind}"}
+    if opts.get("fun"):
+        override = dict(override or {})
+        override["note"] = f"🎵 {opts.pop('fun')}"
+    else:
+        opts.pop("fun", None)
     idea = None if mode == "battle" else take_idea(mode)
     if idea:
         by = str(idea["by"]).strip()

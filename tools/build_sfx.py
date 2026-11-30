@@ -10,6 +10,10 @@ PICK = {  # nom : [(fichier, longueur max s, début s)]
     "boom": [("boom/04", 3.2, 0), ("boom/06", 2.4, 0)],
     "glass": [("glass/03", .80, 0)],
     "whoosh": [("whoosh/02", .45, 0), ("whoosh/01", .48, 0)],
+    # animaux (un seul échantillon chacun, transposé note par note)
+    "duck": [("duck/05", .30, 0)], "cat": [("cat/02", .55, 0)], "dog": [("dog/00", .38, 0)], "goat": [("goat/04", .60, 0)],
+    "cow": [("cow/01", .80, 0)], "chicken": [("chicken/02", .45, 0)], "pig": [("pig/05", .45, 0)], "sheep": [("sheep/07", .60, 0)],
+    "frog": [("frog/01", .45, 0)],
     "piano": [("piano/00", .44, s) for s in (0.01, .46, .93, 1.39, 1.85, 2.30, 2.77, 3.26, 3.70, 4.15, 4.62, 5.08)],
 }
 out, used = {}, []
@@ -18,7 +22,7 @@ for name, items in PICK.items():
     out[name] = []
     for pre, ln, st in items:
         src = glob.glob(f"sfx_raw/{pre}_*")[0]
-        trim = "" if name == "piano" else "silenceremove=start_periods=1:start_threshold=-40dB,"
+        trim = "" if name == "piano" else "silenceremove=start_periods=1:start_threshold=-50dB,"
         base = f"{trim}atrim=0:{ln},afade=t=out:st={max(0, ln - .08):.2f}:d=0.08"
         vd = subprocess.run([F, "-ss", str(st), "-i", src, "-af", base + ",volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
         peak = float(vd.split("max_volume:")[1].split("dB")[0])

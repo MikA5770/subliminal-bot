@@ -178,5 +178,95 @@
   "source": "https://freesound.org/people/marokki/sounds/569679",
   "duration": 178,
   "query": "plop"
+ },
+ {
+  "file": "sfx_raw/duck/05_888ddf35.mp3",
+  "title": "Loud Duck Quack",
+  "creator": "Owen_Garcia",
+  "license": "cc0",
+  "license_version": "1.0",
+  "source": "https://freesound.org/people/Owen_Garcia/sounds/719110",
+  "duration": 148,
+  "query": "duck quack"
+ },
+ {
+  "file": "sfx_raw/cat/02_430f9004.mp3",
+  "title": "New Cat Meow 1",
+  "creator": "steffcaffrey",
+  "license": "cc0",
+  "license_version": "1.0",
+  "source": "https://freesound.org/people/steffcaffrey/sounds/479272",
+  "duration": 916,
+  "query": "cat meow"
+ },
+ {
+  "file": "sfx_raw/dog/00_e7f5374d.mp3",
+  "title": "Single Dog Bark",
+  "creator": "kwahmah_02",
+  "license": "cc0",
+  "license_version": "1.0",
+  "source": "https://freesound.org/people/kwahmah_02/sounds/277058",
+  "duration": 389,
+  "query": "dog bark"
+ },
+ {
+  "file": "sfx_raw/goat/04_a59baa38.mp3",
+  "title": "C4 G lgf goat singl.melo.wav",
+  "creator": "beagle007",
+  "license": "cc0",
+  "license_version": "1.0",
+  "source": "https://freesound.org/people/beagle007/sounds/253871",
+  "duration": 648,
+  "query": "goat bleat"
+ },
+ {
+  "file": "sfx_raw/cow/01_cdd0b0fb.mp3",
+  "title": "Cow - Moo 2 - 96kHz.wav",
+  "creator": "JarredGibb",
+  "license": "cc0",
+  "license_version": "1.0",
+  "source": "https://freesound.org/people/JarredGibb/sounds/233129",
+  "duration": 2177,
+  "query": "cow moo"
+ },
+ {
+  "file": "sfx_raw/chicken/02_5ff34b22.mp3",
+  "title": "Chicken Single Alarm Call",
+  "creator": "Rudmer_Rotteveel",
+  "license": "cc0",
+  "license_version": "1.0",
+  "source": "https://freesound.org/people/Rudmer_Rotteveel/sounds/316920",
+  "duration": 1157,
+  "query": "chicken cluck"
+ },
+ {
+  "file": "sfx_raw/pig/05_984edad3.mp3",
+  "title": "Pig - Snort 9 - 96kHz.wav",
+  "creator": "JarredGibb",
+  "license": "cc0",
+  "license_version": "1.0",
+  "source": "https://freesound.org/people/JarredGibb/sounds/233158",
+  "duration": 596,
+  "query": "pig oink"
+ },
+ {
+  "file": "sfx_raw/sheep/07_808ea476.mp3",
+  "title": "sheep 1",
+  "creator": "esperar",
+  "license": "cc0",
+  "license_version": "1.0",
+  "source": "https://freesound.org/people/esperar/sounds/171152",
+  "duration": 648,
+  "query": "sheep baa"
+ },
+ {
+  "file": "sfx_raw/frog/01_468597e5.mp3",
+  "title": "Frog.ogg",
+  "creator": "egomassive",
+  "license": "cc0",
+  "license_version": "1.0",
+  "source": "https://freesound.org/people/egomassive/sounds/536759",
+  "duration": 573,
+  "query": "frog croak"
  }
 ]

@@ -45,7 +45,7 @@ canvas{height:min(74vh,165vw);aspect-ratio:9/16;background:#000;border-radius:14
   <label>Mot secret (mode Mystery)<input id="secret" value="PIZZA" maxlength="10"></label>
   <label>Instrument<select id="inst">
     <option value="musicbox">Boîte à musique</option><option value="marimba">Marimba</option>
-    <option value="glass">Verre / cloches</option><option value="kalimba">Kalimba</option><option value="piano">Piano</option></select></label>
+    <option value="glass">Verre / cloches</option><option value="kalimba">Kalimba</option><option value="piano">Piano</option><option value="duck">Canard</option><option value="cat">Chat</option><option value="dog">Chien</option><option value="goat">Chèvre</option><option value="cow">Vache</option><option value="chicken">Poule</option><option value="pig">Cochon</option><option value="sheep">Mouton</option><option value="frog">Grenouille</option></select></label>
   <label>Mélodie<select id="mel">
     <option value="run">Gamme montante</option><option value="elise">Für Elise</option>
     <option value="ode">Ode à la joie</option><option value="twinkle">Ah ! vous dirai-je</option>
@@ -75,6 +75,10 @@ let simT=0,exporting=false,finished=false,events=[];
 /* ---------- Musique ---------- */
 const PENTA=[60,62,64,67,69,72,74,76,79,81,84,86,88];
 const MEL={
+  mountain:[57,59,60,62,64,60,64,63,59,63,62,58,62,57,59,60,62,64,60,64,69,67,64,60,64,67],
+  birthday:[67,67,69,67,72,71,67,67,69,67,74,72,67,67,79,76,72,71,69,77,77,76,72,74,72],
+  merry:[62,67,67,69,67,66,64,64,64,69,69,71,69,67,66,62,62,71,71,72,71,69,67,64,62,62,64,69,66,67],
+  entertainer:[62,63,64,72,64,72,64,72,72,74,75,76,72,74,76,71,74,72],
   elise:[76,75,76,75,76,71,74,72,69,60,64,69,71,64,68,71,72,64,76,75,76,75,76,71,74,72,69,60,64,69,71,64,72,71,69],
   ode:[76,76,77,79,79,77,76,74,72,72,74,76,76,74,74,76,76,77,79,79,77,76,74,72,72,74,76,74,72,72],
   twinkle:[72,72,79,79,81,81,79,77,77,76,76,74,74,72,79,79,77,77,76,76,74,79,79,77,77,76,76,74],
@@ -127,11 +131,13 @@ function makeChain(ac){
 }
 /* ---------- Bruitages réels (Openverse, CC0) ---------- */
 const SFXB={};
+const ANIMALS=['duck','cat','dog','goat','cow','chicken','pig','sheep','frog'];
 const sfxReady=(async()=>{if(!window.SFX)return;const oc=new OfflineAudioContext(1,1,44100);
   for(const k in SFX){SFXB[k]=[];for(const b of SFX[k]){try{SFXB[k].push(await oc.decodeAudioData(Uint8Array.from(atob(b),c=>c.charCodeAt(0)).buffer));}catch(e){}}}})();
 function sample(ac,ch,t,e){const L=SFXB[e.s];if(!L||!L.length)return;const b=ac.createBufferSource();b.buffer=L[(e.j||0)%L.length];b.playbackRate.value=e.r||1;
   const g=ac.createGain();g.gain.value=e.v;b.connect(g);g.connect(e.dry?ch.comp:ch.input);b.start(Math.max(t,0));}
 function voice(ac,ch,t,midi,vel,name){
+  if(ANIMALS.includes(name)&&SFXB[name]){sample(ac,ch,t,{s:name,j:0,r:clamp(Math.pow(2,(midi-72)/12),.45,2.2),v:vel*.85});return;}
   if(name==='piano'&&SFXB.piano&&SFXB.piano.length===12){const k=((midi-60)%12+12)%12;sample(ac,ch,t,{s:'piano',j:k,r:Math.pow(2,(midi-60-k)/12),v:vel*.75});return;}
   const f=440*Math.pow(2,(midi-69)/12);
   for(const [r,a,d] of INST[name]||INST.musicbox){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*r;
@@ -500,8 +506,8 @@ sims.flags={name:'8 · Last flag standing',hook:'Comment your country! The last 
 };
 
 const NN=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
-const SONG={run:'THE SCALE',elise:'FÜR ELISE',ode:'ODE TO JOY',twinkle:'TWINKLE TWINKLE',canon:'CANON IN D',jingle:'JINGLE BELLS',frere:'FRÈRE JACQUES',mary:'MARY HAD A LITTLE LAMB',greensleeves:'GREENSLEEVES',nachtmusik:'EINE KLEINE NACHTMUSIK',turkish:'TURKISH MARCH',lullaby:'LULLABY',minuet:'MINUET IN G',morning:'MORNING MOOD',london:'LONDON BRIDGE',auld:'AULD LANG SYNE'};
-const BY={run:'',elise:'Beethoven',ode:'Beethoven',twinkle:'Mozart variations',canon:'Pachelbel',jingle:'J. Pierpont',frere:'Traditional',mary:'Traditional',greensleeves:'Traditional',nachtmusik:'Mozart',turkish:'Mozart',lullaby:'Brahms',minuet:'Petzold',morning:'Grieg',london:'Traditional',auld:'Traditional'};
+const SONG={mountain:'HALL OF THE MOUNTAIN KING',birthday:'HAPPY BIRTHDAY',merry:'WE WISH YOU A MERRY CHRISTMAS',entertainer:'THE ENTERTAINER',run:'THE SCALE',elise:'FÜR ELISE',ode:'ODE TO JOY',twinkle:'TWINKLE TWINKLE',canon:'CANON IN D',jingle:'JINGLE BELLS',frere:'FRÈRE JACQUES',mary:'MARY HAD A LITTLE LAMB',greensleeves:'GREENSLEEVES',nachtmusik:'EINE KLEINE NACHTMUSIK',turkish:'TURKISH MARCH',lullaby:'LULLABY',minuet:'MINUET IN G',morning:'MORNING MOOD',london:'LONDON BRIDGE',auld:'AULD LANG SYNE'};
+const BY={mountain:'Grieg',birthday:'Traditional',merry:'Traditional',entertainer:'Scott Joplin',run:'',elise:'Beethoven',ode:'Beethoven',twinkle:'Mozart variations',canon:'Pachelbel',jingle:'J. Pierpont',frere:'Traditional',mary:'Traditional',greensleeves:'Traditional',nachtmusik:'Mozart',turkish:'Mozart',lullaby:'Brahms',minuet:'Petzold',morning:'Grieg',london:'Traditional',auld:'Traditional'};
 let lastNote=60;
 sims.piano={name:'9 · Name the song',hook:'Every bounce plays the next note. Name the song!',inst:'musicbox',mel:'elise',
   init(){this.R=450;this.N=12;this.lit=new Array(12).fill(0);this.b={x:CX,y:CY-120,vx:rnd(-550,550),vy:0,r:22};this.played=0;
