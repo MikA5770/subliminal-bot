@@ -272,7 +272,8 @@ sims.rings={name:'1 · Escape rings',hook:'Can the ball escape all 16 rings befo
     if(ring){const d=Math.hypot(b.x-CX,b.y-CY);
       if(d+b.r>=ring.r){
         if(this.state==='play'&&inGap(b,CX,CY,ring.rot,ring.gap)){if(d-b.r>ring.r){ring.alive=false;ringBurst(CX,CY,ring.r,ring.thin?ring.hue:262);if(ring.thin){snd('n',1,.03);snd('x',.45,.06,{s:'pop',rk:1.2});}else{snd('s',.9,0);snd('n',1,0);}}}
-        else if(reflect(b,CX,CY,ring.r)){snd('n',imp(b));keepSpeed(b,800,1700);}
+        else if(reflect(b,CX,CY,ring.r)){snd('n',imp(b));keepSpeed(b,800,1700);
+          if(this.v===4&&this.state==='play'){let k=this.rings.indexOf(ring);for(let q=0;q<4&&k<this.rings.length;q++,k++)this.rings[k].alive=false;}}
       }
     }else{
       if(this.state==='play'){this.state='win';this.end=3.5;snd('f',1,0);burst(b.x,b.y,262,120,1300);}
