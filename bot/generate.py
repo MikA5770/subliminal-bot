@@ -95,10 +95,20 @@ def pick_options(mode, state):
             opts["hook"] = random.choice([f"{TUNES[tune]} but every note is a {ANIMALS[animal]}",
                                           f"Every bounce is a {ANIMALS[animal]}. Guess the song",
                                           f"Turn your sound on. Every hit is a {ANIMALS[animal]}"])
-    if mode == "escape" and "mel" not in opts:  # toujours une musique connue (domaine public), au piano
+    if mode == "escape":
+        # ESC_STYLE=silent : pas de mélodie (on ajoute un son tendance dans l'appli) ; cat : chaque cercle cassé fait miaou
+        style = os.environ.get("ESC_STYLE") or random.choice(["tune", "tune", "cat"])
         tune = os.environ.get("TUNE") or random.choice(["elise", "ode", "mountain", "turkish", "entertainer", "jingle", "nachtmusik"])
-        opts["inst"], opts["mel"] = "piano", tune
-        opts["fun"] = TUNES[tune]
+        opts["inst"], opts["mel"] = random.choice(["marimba", "musicbox", "kalimba"]), tune  # pas de piano
+        if style == "silent":
+            opts["bgm"] = 0
+            opts["hook"] = "One ball. 1000 rings. Will it escape?"
+        else:
+            opts["fun"] = TUNES[tune]
+        if style == "cat":
+            opts["brk"] = "cat"
+            opts["fun"] = f"{TUNES[tune]}, and every broken ring meows"
+            opts["hook"] = random.choice(["Every ring it breaks goes MEOW", "1000 rings. 1000 meows", "Turn your sound on. Every ring is a cat"])
     if mode in ("piano", "pendulum"):
         opts["mel"] = random.choice([x for x in MELODIES if x != "run"])
     elif mode == "glass":
@@ -177,9 +187,10 @@ def platform_version(page, src, handle, dst, plat):
     m.paste(255, (70, 70, sw - 70, sh - 70))
     m.filter(ImageFilter.GaussianBlur(28)).save(mask)
     inputs = [FFMPEG, "-loglevel", "error", "-y", "-i", str(src), "-loop", "1", "-i", str(mask),
-              "-f", "lavfi", "-i", f"color=c=black:s=1080x1920:r={FPS}"]
-    filt = (f"[0]scale={sw}:{sh},format=rgba[c];[1]format=gray[m];[c][m]alphamerge[v];"
-            f"[2][v]overlay={ox}:{oy}:shortest=1[b]")
+              "-f", "lavfi", "-i", f"color=c=black:s=16x16:r={FPS}"]  # entrée 2 gardée pour la numérotation
+    # fond = la vidéo elle-même en plein écran, floutée : plus de bandes noires sur les côtés
+    filt = (f"[0]split[a][f];[f]gblur=sigma=18[g];[a]scale={sw}:{sh},format=rgba[c];[1]format=gray[m];[c][m]alphamerge[v];"
+            f"[g][v]overlay={ox}:{oy}:shortest=1[b]")
     png = None
     if handle:
         png = dst.with_suffix(".png")
