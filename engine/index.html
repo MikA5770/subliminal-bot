@@ -253,10 +253,10 @@ sims.rings={name:'1 · Escape rings',hook:'Can the ball escape all 16 rings befo
   init(){this.b={x:CX,y:CY-40,vx:rnd(350,600)*(rand()<.5?-1:1),vy:-300,r:13};this.rings=[];
     const v=OPT('v')!=null?OPT('v'):(rand()<.75?4:rand()*4|0);this.v=v;
     if(v===4){// « mur » de cercles serrés : trous presque alignés (spirale légère) -> la balle en casse plein d'un coup
-      const NR=42+(rand()*20|0),R0=90,R1=460,spc=(R1-R0)/(NR-1),off=rnd(.01,.028)*(rand()<.5?-1:1),base=rnd(0,TAU),sp=rnd(.55,.85)*(rand()<.5?-1:1),h0=rnd(0,360);
+      const NR=OPT('n')||(800+(rand()*200|0)),R0=80,R1=470,spc=(R1-R0)/(NR-1),off=rnd(.25,.6)*Math.PI/NR*(rand()<.5?-1:1),base=rnd(0,TAU),sp=rnd(1.1,1.6)*(rand()<.5?-1:1),h0=rnd(0,360);
       this.b.r=9;this.b.x=CX;this.b.y=CY;this.b.vy=-200;
-      for(let i=0;i<NR;i++){const r=R0+i*spc;this.rings.push({r,rot:base+i*off+rnd(-.04,.04),sp:sp*(1+i*.0015),gap:Math.max(.46,46/r),hue:(h0+i*7)%360,alive:true,thin:1});}
-      this.time=40;this.state="play";this.tr=[];this.total=NR;return;}
+      for(let i=0;i<NR;i++){const r=R0+i*spc;this.rings.push({r,rot:base+i*off+rnd(-.04,.04),sp:sp*(1+i*.06/NR),gap:Math.max(.62,52/r),hue:(h0+i*360/NR*1.6)%360,alive:true,thin:1});}
+      this.time=35;this.state="play";this.tr=[];this.total=NR;return;}
     const NR=[16,24,16,10][v],SPC=[25,16,25,38][v],GP=[.85,.62,.85,1.05][v];
     for(let i=0;i<NR;i++)this.rings.push({r:115+i*SPC,rot:i*.22,sp:(.85+i*.03)*(v===2&&i%2?-1:1)*(v===3?1.35:1),gap:GP,hue:i,alive:true});
     this.time=45;this.state='play';this.tr=[];},
@@ -264,7 +264,11 @@ sims.rings={name:'1 · Escape rings',hook:'Can the ball escape all 16 rings befo
     if(this.state==='play'){this.time-=dt;if(this.time<=0){this.time=0;this.state='lose';this.end=3;snd('s',1,0);}}
     for(const r of this.rings)r.rot+=r.sp*dt;
     move(b,dt,1400);
-    const ring=this.rings.find(r=>r.alive);
+    let ring=this.rings.find(r=>r.alive);
+    if(this.v===4&&ring&&this.state==='play'){let k=this.rings.indexOf(ring),n=0;const d=Math.hypot(b.x-CX,b.y-CY);
+      while(ring&&d+b.r>=ring.r&&inGap(b,CX,CY,ring.rot,ring.gap)&&d-b.r>ring.r){ring.alive=false;n++;ring=this.rings[++k];}
+      if(n){this.broke=(this.broke||0)+n;if(n>3||this.broke%25<n)ringBurst(CX,CY,this.rings[k-1].r,this.rings[k-1].hue);snd('n',1,.03);snd('x',Math.min(1,.35+n*.03),.05,{s:'pop',rk:1.2});}
+      if(!ring)ring=null;}
     if(ring){const d=Math.hypot(b.x-CX,b.y-CY);
       if(d+b.r>=ring.r){
         if(this.state==='play'&&inGap(b,CX,CY,ring.rot,ring.gap)){if(d-b.r>ring.r){ring.alive=false;ringBurst(CX,CY,ring.r,ring.thin?ring.hue:262);if(ring.thin){snd('n',1,.03);snd('x',.45,.06,{s:'pop',rk:1.2});}else{snd('s',.9,0);snd('n',1,0);}}}
@@ -277,9 +281,9 @@ sims.rings={name:'1 · Escape rings',hook:'Can the ball escape all 16 rings befo
     this.tr.push(b.x,b.y);if(this.tr.length>40)this.tr.splice(0,2);
   },
   draw(){ctx.lineCap='round';
-    if(this.v===4){const left=this.rings.filter(r=>r.alive).length;ctx.lineWidth=3.6;
+    if(this.v===4){const left=this.rings.filter(r=>r.alive).length;ctx.lineWidth=this.rings.length>200?1.3:3.6;
       for(const r of this.rings){if(!r.alive)continue;ctx.beginPath();ctx.arc(CX,CY,r.r,r.rot+r.gap,r.rot+TAU);ctx.strokeStyle=`hsl(${r.hue},95%,64%)`;ctx.stroke();}
-      ctx.save();ctx.font=`800 ${left>99?64:76}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=8;ctx.strokeStyle='rgba(0,0,0,.6)';
+      ctx.save();ctx.font=`800 ${left>999?54:left>99?64:76}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=8;ctx.strokeStyle='rgba(0,0,0,.6)';
       ctx.strokeText(left,CX,CY);ctx.fillStyle='#fff';ctx.fillText(left,CX,CY);ctx.restore();
       const tr=this.tr,b=this.b;for(let i=0;i<tr.length;i+=2){const k=i/tr.length;ctx.beginPath();ctx.arc(tr[i],tr[i+1],b.r*k,0,TAU);ctx.fillStyle=`rgba(255,255,255,${k*.5})`;ctx.fill();}
       glowBall(b.x,b.y,b.r,'#fff');timer(this.time,this.state==='play');

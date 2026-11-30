@@ -19,10 +19,10 @@ SECRET_WORDS = [
 MODES = {
     "rings": {
         "series": "Escape", "keyword": "Satisfying ball escape simulation",
-        "hooks": ["Will the ball escape?", "It breaks 10 rings at once. Wait for it", "Can it break every ring in 40 seconds?"],
+        "hooks": ["800+ rings. 35 seconds. Will it escape?", "It breaks 50 rings at once. Wait for it", "Can one ball break 1000 rings?"],
         "question": "Did you think it would make it?",
         "tags": ["#satisfying", "#oddlysatisfying", "#ballescape", "#hypnotic"],
-        "hue": False, "min": 25, "max": 52,
+        "hue": False, "min": 20, "max": 58,
     },
     "multiply": {
         "series": "Multiply", "keyword": "Satisfying bouncing balls multiplying",
@@ -36,7 +36,7 @@ MODES = {
         "hooks": ["It grows every time it touches", "Guess the final number", "It gets bigger. And bigger"],
         "question": "What was your guess for the final count?",
         "tags": ["#satisfying", "#oddlysatisfying", "#physics", "#hypnotic"],
-        "hue": False, "min": 25, "max": 52,
+        "hue": False, "min": 20, "max": 58,
     },
     "trail": {
         "series": "Spiral", "keyword": "Hypnotic satisfying ball spiral",
