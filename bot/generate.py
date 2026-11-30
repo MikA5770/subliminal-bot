@@ -39,10 +39,10 @@ ANIMALS = {"duck": "duck", "cat": "cat", "dog": "dog", "goat": "goat", "cow": "c
 TUNES = {"elise": "Für Elise", "ode": "Ode to Joy", "jingle": "Jingle Bells", "turkish": "Turkish March", "mountain": "In the Hall of the Mountain King",
          "birthday": "Happy Birthday", "merry": "We Wish You a Merry Christmas", "entertainer": "The Entertainer", "twinkle": "Twinkle Twinkle",
          "canon": "Canon in D", "nachtmusik": "Eine kleine Nachtmusik"}
-FUN_MODES = {"rings", "grow", "pendulum", "bricks", "overflow", "fill", "split", "crusher", "press", "grinder",
+FUN_MODES = {"rings", "escape", "grow", "pendulum", "bricks", "overflow", "fill", "split", "crusher", "press", "grinder",
              "stamps", "twin", "blender", "hunters", "spinners", "chompers"}
 # formats abandonnés : les moins likés sur la chaîne (likes pour 100 vues)
-DROPPED = {"multiply", "war", "glass", "trail", "flags", "piano", "maze", "reveal"}
+DROPPED = {"multiply", "war", "glass", "trail", "flags", "piano", "maze", "reveal", "rings"}  # rings -> remplacé par escape
 THEMES = ["night", "dusk", "ocean", "sunset", "mint", "rose", "sky"]
 SHAPES = json.loads((Path(__file__).parent / "shapes.json").read_text())
 

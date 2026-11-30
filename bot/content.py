@@ -164,6 +164,13 @@ MODES = {
         "tags": ["#satisfying", "#oddlysatisfying", "#asmr", "#hypnotic"],
         "hue": False, "min": 24, "max": 80,
     },
+    "escape": {
+        "series": "Escape 1000", "keyword": "Ball breaks 800+ rings to escape, satisfying simulation",
+        "hooks": ["800+ rings. 30 seconds. Will it escape?", "Watch it break 100 rings at once", "Can one ball break 1000 rings?"],
+        "question": "Did you think it would make it?",
+        "tags": ["#satisfying", "#bouncingball", "#oddlysatisfying", "#simulation"],
+        "hue": False, "min": 15, "max": 40,
+    },
     "fill": {
         "series": "Fill", "keyword": "Multiplying balls fill a shape (wait for the mosaic wave!)",
         "hooks": ["1 bounce = 2 balls. Wait for 100%"],
@@ -229,7 +236,7 @@ def interesting(mode, info):
     d = info["dur"]
     if d < m["min"] or d > m["max"]:
         return None
-    if mode in ("rings", "maze"):
+    if mode in ("rings", "maze", "escape"):
         if info["state"] == "win":
             # Victoire de justesse = suspense jusqu'à la fin
             return 10 - info["time"] if info["time"] <= 8 else 1
@@ -296,6 +303,7 @@ MODE_TAGS = {
     "bricks": ["#brickbreaker", "#bouncingball", "#breakout", "#ballescape", "#walls"],
     "split": ["#physics", "#breaking", "#guessthenumber", "#simulation", "#fractal"],
     "overflow": ["#ballmultiply", "#exponential", "#1ball", "#chaos", "#guessthenumber"],
+    "escape": ["#rings", "#bouncingball", "#escape", "#physics", "#asmr"],
     "fill": ["#mosaic", "#asmr", "#duplication", "#physics", "#brainrelax"],
     "flagwar": ["#countries", "#worldcup", "#flags", "#battle", "#simulation"],
     "clubwar": ["#football", "#ucl", "#soccer", "#battle", "#simulation"],
@@ -367,7 +375,7 @@ CTA_COMMENT = {
     "grow": "Did you guess right?", "split": "Did you guess right?", "overflow": "Did you guess right?",
     "pendulum": "Did you guess right?", "reveal": "At what % did you read it?", "piano": "Did you name it in time?",
     "war": "Did your color win?", "crusher": "Did your color win?", "flags": "Did your country win?",
-    "rings": "Did you think it would make it?", "maze": "Did you think it would make it?",
+    "rings": "Did you think it would make it?", "escape": "Did you think it would make it?", "maze": "Did you think it would make it?",
     **{m: "Saw it burst? Comment BOOM" for m in ("stamps", "twin", "blender", "hunters", "spinners", "chompers")},
 }
 
