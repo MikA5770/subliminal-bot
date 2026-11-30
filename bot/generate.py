@@ -190,7 +190,7 @@ def platform_version(page, src, handle, dst, plat):
     gop = max(1, out_fps // 2)
     subprocess.run(inputs + ["-filter_complex", filt, "-map", "[o]", "-map", "0:a?",
                              # réglages recommandés par Instagram : profil High, 2 B-frames, GOP fermé = moitié des i/s, débit élevé
-                             "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-profile:v", "high", "-bf", "2",
+                             "-c:v", "libx264", "-preset", "fast", "-crf", "15", "-profile:v", "high", "-bf", "2",
                              "-g", str(gop), "-keyint_min", str(gop), "-sc_threshold", "0", "-flags", "+cgop",
                              "-maxrate", "20M", "-bufsize", "40M", "-pix_fmt", "yuv420p", "-r", str(out_fps),
                              "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
@@ -217,7 +217,7 @@ def fit_size(mp4, dur):
     for _ in range(4):
         kbps = int(MAX_BYTES * 8 / 1000 / max(dur, 1) * budget) - audio_kbps
         subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-i", str(mp4), "-map", "0:v", "-map", "0:a?",
-                        "-c:v", "libx264", "-preset", "medium", "-crf", "19",
+                        "-c:v", "libx264", "-preset", "fast", "-crf", "19",
                         "-maxrate", f"{kbps}k", "-bufsize", f"{kbps * 2}k", "-pix_fmt", "yuv420p",
                         "-c:a", "copy", "-g", "15", "-bf", "2", "-flags", "+cgop", "-movflags", "+faststart", str(tmp)], check=True)
         if tmp.stat().st_size <= MAX_BYTES:
