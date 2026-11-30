@@ -11,7 +11,20 @@ QUERIES = {
     "whoosh": ["whoosh", "swoosh"],
     "piano": ["piano note c4", "piano single note", "grand piano key"],
     "spit": ["spit", "plop", "water drop"],
+    # bruits d'animaux pour les notes « ridicules »
+    "duck": ["duck quack", "rubber duck squeak"],
+    "cat": ["cat meow", "kitten meow"],
+    "dog": ["dog bark", "small dog bark"],
+    "goat": ["goat scream", "goat bleat"],
+    "cow": ["cow moo"],
+    "chicken": ["chicken cluck", "rooster"],
+    "pig": ["pig oink", "pig grunt"],
+    "sheep": ["sheep baa"],
+    "frog": ["frog croak"],
 }
+ONLY = [c for c in os.environ.get("ONLY", "").split(",") if c]
+if ONLY:
+    QUERIES = {k: v for k, v in QUERIES.items() if k in ONLY}
 OUT = pathlib.Path("sfx_raw")
 UA = {"User-Agent": "subliminal-bot/1.0 (github.com/MikA5770/subliminal-bot)"}
 credits = []
@@ -41,5 +54,7 @@ for cat, qs in QUERIES.items():
             credits.append({"file": str(dst), "title": r.get("title"), "creator": r.get("creator"), "license": r.get("license"),
                             "license_version": r.get("license_version"), "source": r.get("foreign_landing_url"), "duration": d, "query": q})
             print(cat, dst.name, r.get("title"), d)
-(OUT / "credits.json").write_text(json.dumps(credits, indent=1, ensure_ascii=False))
+old = json.loads((OUT / "credits.json").read_text()) if ONLY and (OUT / "credits.json").exists() else []
+old = [c for c in old if c["file"].split("/")[1] not in QUERIES]
+(OUT / "credits.json").write_text(json.dumps(old + credits, indent=1, ensure_ascii=False))
 print(len(credits), "sons")
