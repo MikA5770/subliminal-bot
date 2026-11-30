@@ -1394,46 +1394,52 @@ sims.arena={name:'28 · Arena battle',hook:'Comment your pick! Last one standing
   info(){return{state:this.state,n:this.balls.length,winner:this.balls[0]&&this.balls[0].name,kind:this.kind,team:this.team,dur:+this.t.toFixed(1)};}
 };
 
-/* ---------- Format : Escape (comme « Ring Escape ») : plusieurs billes dans un espace central fixe ;
-   une bille qui touche le bord DANS le trou casse ce cercle (un seul), rebondit et reste dans son espace ;
-   toute la pile se resserre d'un cran (vue zoomée : les cercles débordent de l'écran) ---------- */
+/* ---------- Format : Escape (une seule bille) : la bille rebondit dans son espace (intérieur du premier cercle intact).
+   Si elle touche le bord dans le trou, elle file tout droit et casse chaque cercle dont elle traverse le trou,
+   jusqu'à heurter un mur plein : elle rebondit alors dans son nouvel espace, plus grand. La caméra dézoome. ---------- */
 sims.escape={name:'29 · Escape',hook:'Every ring it breaks plays the next note',inst:'musicbox',mel:'run',
-  init(){const N=OPT('n')||(800+(rand()*60|0)),NB=OPT('balls')||14,RS=250,SP=4.2;
-    const gaps=[];let gc=rnd(0,TAU);for(let j=0;j<N;j++){gc+=rnd(-.16,.16);gaps.push(gc);}
-    Object.assign(this,{N,NB,RS,SP,k:0,off:0,rot:0,sp:rnd(.35,.6)*(rand()<.5?-1:1),g:rnd(1.25,1.45),gaps,h0:rnd(0,360),state:'play',t:0,flash:0,fl:0});
-    this.balls=[];for(let i=0;i<NB;i++){const a=i*TAU/NB+rnd(-.3,.3),d=rnd(40,140),v=rnd(1500,1800),q=rnd(0,TAU);
-      this.balls.push({x:CX+Math.cos(a)*d,y:CY+Math.sin(a)*d,vx:Math.cos(q)*v,vy:Math.sin(q)*v,r:11,c:NEON[(i*3)%8],tr:[]});}},
-  gapAt(j){return this.gaps[j]+this.rot;},
-  inGapJ(j,a){let d=a-this.gapAt(j);d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)<this.g/2;},
-  step(dt){this.t+=dt;this.rot+=this.sp*dt;this.off*=Math.pow(.002,dt);this.flash=Math.max(0,this.flash-dt*4);
-    const sub=4,R=this.RS;
-    for(let q=0;q<sub;q++){const h=dt/sub;
-      for(const b of this.balls){b.x+=b.vx*h;b.y+=b.vy*h;
-        if(this.state!=='play'){continue;}
-        const d=Math.hypot(b.x-CX,b.y-CY);
-        if(d+b.r>=R){const a=Math.atan2(b.y-CY,b.x-CX);
-          if(this.k<this.N&&this.inGapJ(this.k,a)){this.k++;this.off+=this.SP;this.flash=1;b.fl=1;
-            snd('n',1,.02);snd('x',.45,.03,{s:'pop',rk:1.2});burst(b.x,b.y,-1,10,500);
-            if(this.k>=this.N){this.state='win';this.end=3.5;snd('f',1,0);snd('x',1,0,{s:'boom',r:1.2,dry:true});
-              for(const c of this.balls){const aa=Math.atan2(c.y-CY,c.x-CX);c.vx=Math.cos(aa)*1400;c.vy=Math.sin(aa)*1400;}continue;}}
-          else snd('x',.22,.05,{s:'knock',rk:1.9});
-          reflect(b,CX,CY,R);keepSpeed(b,1500,1800);}}
-      // les billes se repoussent entre elles
-      for(let i=0;i<this.balls.length;i++)for(let j=i+1;j<this.balls.length;j++)collide(this.balls[i],this.balls[j]);}
-    for(const b of this.balls){b.fl=Math.max(0,(b.fl||0)-dt*4);b.tr.push(b.x,b.y);if(b.tr.length>24)b.tr.splice(0,2);}},
-  draw(){const left=this.N-this.k,R=this.RS;
-    // pile de cercles fins (le cercle k est le bord de l'espace), trous en coins noirs dentelés
-    ctx.lineWidth=2.6;ctx.lineCap='butt';
-    for(let j=this.k;j<this.N;j++){const r=R+this.off+(j-this.k)*this.SP;if(r>1250)break;const gc=this.gapAt(j);
-      ctx.beginPath();ctx.arc(CX,CY,r,gc+this.g/2,gc-this.g/2+TAU);ctx.strokeStyle=`hsl(${(this.h0+j*2.2)%360},85%,${j===this.k?80:66}%)`;ctx.stroke();}
-    // espace central
-    ctx.beginPath();ctx.arc(CX,CY,R-1,0,TAU);ctx.fillStyle='rgba(6,4,14,.92)';ctx.fill();
-    ctx.beginPath();ctx.arc(CX,CY,R,0,TAU);ctx.lineWidth=3;ctx.strokeStyle=`rgba(255,255,255,${.25+this.flash*.6})`;ctx.shadowColor='#fff';ctx.shadowBlur=10+this.flash*30;ctx.stroke();ctx.shadowBlur=0;
-    for(const b of this.balls){const tr=b.tr;for(let i=0;i<tr.length;i+=2){const q=i/tr.length;ctx.globalAlpha=q*.6;ctx.beginPath();ctx.arc(tr[i],tr[i+1],b.r*q*.9,0,TAU);ctx.fillStyle=b.c;ctx.fill();}
-      ctx.globalAlpha=1;glowBall(b.x,b.y,b.r*(1+b.fl*.4),b.c);}
-    ctx.save();ctx.font=`800 ${left>999?100:116}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.globalAlpha=.95;ctx.fillText(left,CX,CY);ctx.restore();
+  init(){const N=OPT('n')||(800+(rand()*60|0)),Q=1.022,R0=100;
+    const gaps=[];let gc=rnd(0,TAU);for(let j=0;j<N;j++){gc+=rnd(-.26,.26);gaps.push(gc);}
+    Object.assign(this,{N,Q,R0,RS:270,V:OPT('speed')||2000,k:0,rot:0,sp:rnd(.4,.7)*(rand()<.5?-1:1),g:rnd(1.45,1.65),gaps,h0:rnd(0,360),state:'play',t:0,flash:0,nq:0,run:0,mw:0,lb:0,zt:0});
+    this.ls=Math.log(this.RS/R0);const q=gaps[0]+rnd(.5,.9)*(this.sp>0?1:-1)+rnd(-.2,.2),sv=this.V/this.sc();
+    this.b={x:0,y:0,vx:Math.cos(q)*sv,vy:Math.sin(q)*sv,tr:[]};},
+  rad(j){return this.R0*Math.pow(this.Q,j);},
+  sc(){return this.RS/this.rad(this.k);},
+  inGap(j,a){let d=a-(this.gaps[j]+this.rot);d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)<this.g/2;},
+  step(dt){this.t+=dt;this.rot+=this.sp*dt;this.flash=Math.max(0,this.flash-dt*3);this.nq=Math.max(0,this.nq-dt);
+    // zoom lissé en échelle log
+    // pendant la traversée, la caméra ne bouge pas (on voit la bille filer à travers les cercles) ;
+    // elle ne dézoome que si la bille sort de l'écran, puis se recale sur le nouvel espace après le rebond
+    if(this.run===0)this.zt=this.sc();else{const db=Math.hypot(this.b.x,this.b.y);this.zt=Math.min(this.zt||this.sc(),760/Math.max(db,1));}
+    const lt=Math.log(this.zt);this.ls+=(lt-this.ls)*Math.min(1,dt*(this.run?8:4));
+    const b=this.b,sub=6,br=14/this.sc();
+    for(let q=0;q<sub;q++){const h=dt/sub;b.x+=b.vx*h;b.y+=b.vy*h;
+      if(this.state!=='play')continue;
+      let d=Math.hypot(b.x,b.y);
+      while(this.k<this.N&&d+br>=this.rad(this.k)){const a=Math.atan2(b.y,b.x);
+        if(this.inGap(this.k,a)){this.mw=Math.max(this.mw||0,this.t-(this.lb||0));this.lb=this.t;this.k++;this.run++;this.flash=1;
+          if(this.nq<=0){snd('n',1,.02);this.nq=.05;}snd('x',.3,.03,{s:'pop',rk:1.1+Math.min(this.run,20)*.04});
+          const s=Math.exp(this.ls);burst(CX+b.x*s,CY+b.y*s,-1,5,400);
+          if(this.k>=this.N){this.state='win';this.end=3;this.tw=this.t;snd('f',1,0);snd('x',1,0,{s:'boom',r:1.2,dry:true});break;}}
+        else{// mur plein : rebond, la bille reste dans son espace
+          const R=this.rad(this.k)-br,nx=b.x/d,ny=b.y/d,dot=b.vx*nx+b.vy*ny;
+          if(dot>0){b.vx-=2*dot*nx;b.vy-=2*dot*ny;}b.x=nx*R;b.y=ny*R;
+          {const tq=rnd(-.3,.3),c=Math.cos(tq),sn=Math.sin(tq),vx=b.vx*c-b.vy*sn,vy=b.vx*sn+b.vy*c;if(vx*nx+vy*ny<-.25*Math.hypot(vx,vy)){b.vx=vx;b.vy=vy;}}// casse la résonance
+          const sv=this.V/this.sc(),cur=Math.hypot(b.vx,b.vy);b.vx*=sv/cur;b.vy*=sv/cur;
+          if(this.run===0)snd('x',.25,.05,{s:'knock',rk:1.9});this.run=0;break;}}}
+    const s=Math.exp(this.ls);b.tr.push(b.x,b.y);if(b.tr.length>60)b.tr.splice(0,2);},
+  draw(){const left=this.N-this.k,s=Math.exp(this.ls),b=this.b;
+    ctx.lineCap='butt';
+    for(let j=this.k;j<this.N;j++){const r=this.rad(j)*s;if(r>1250)break;const gc=this.gaps[j]+this.rot;
+      ctx.lineWidth=Math.max(1.5,r*(this.Q-1)*.62);
+      ctx.beginPath();ctx.arc(CX,CY,r,gc+this.g/2,gc-this.g/2+TAU);ctx.strokeStyle=`hsl(${(this.h0+j*3)%360},88%,${j===this.k?78:64}%)`;ctx.stroke();}
+    const r0=Math.min(this.rad(this.k)*s,2000);
+    ctx.beginPath();ctx.arc(CX,CY,r0-ctx.lineWidth*.5,0,TAU);ctx.fillStyle='rgba(6,4,14,.94)';ctx.fill();
+    ctx.save();ctx.font=`800 ${left>999?100:120}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.globalAlpha=.9;ctx.fillText(left,CX,CY);ctx.restore();
+    const tr=b.tr;for(let i=0;i<tr.length;i+=2){const q=i/tr.length;ctx.globalAlpha=q*.8;ctx.beginPath();ctx.arc(CX+tr[i]*s,CY+tr[i+1]*s,4+q*8,0,TAU);ctx.fillStyle=`hsl(${(this.h0+i*6)%360},95%,65%)`;ctx.fill();}
+    ctx.globalAlpha=1;glowBall(CX+b.x*s,CY+b.y*s,15+this.flash*4,'#ffffff');
     if(this.state==='win')popBig('ESCAPED!',CY-560,130,'#ffffff');},
-  info(){return{state:this.state,left:this.N-this.k,total:this.N,dur:+this.t.toFixed(1)};}
+  info(){return{state:this.state,left:this.N-this.k,total:this.N,dur:+this.t.toFixed(1),tw:this.tw,mw:+(this.mw||0).toFixed(2)};}
 };
 
 /* ---------- Format : ovale troué (chaque balle qui passe par le trou devient 2) ---------- */
