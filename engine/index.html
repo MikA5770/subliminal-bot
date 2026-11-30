@@ -1397,16 +1397,20 @@ sims.arena={name:'28 · Arena battle',hook:'Comment your pick! Last one standing
 /* ---------- Format : Escape (une seule bille) : la bille rebondit dans son espace (intérieur du premier cercle intact).
    Si elle touche le bord dans le trou, elle file tout droit et casse chaque cercle dont elle traverse le trou,
    jusqu'à heurter un mur plein : elle rebondit alors dans son nouvel espace, plus grand. La caméra dézoome. ---------- */
-sims.escape={name:'29 · Escape',hook:'Every ring it breaks plays the next note',inst:'musicbox',mel:'run',
-  init(){const N=OPT('n')||(800+(rand()*60|0)),Q=1.022,R0=100;
-    const gaps=[];let gc=rnd(0,TAU);for(let j=0;j<N;j++){gc+=rnd(-.26,.26);gaps.push(gc);}
-    Object.assign(this,{N,Q,R0,RS:270,V:OPT('speed')||2000,k:0,rot:0,sp:rnd(.4,.7)*(rand()<.5?-1:1),g:rnd(1.45,1.65),gaps,h0:rnd(0,360),state:'play',t:0,flash:0,nq:0,run:0,mw:0,lb:0,zt:0});
+sims.escape={name:'29 · Escape',hook:'One ball. 1000 rings. Will it escape?',inst:'piano',mel:'elise',
+  init(){const N=OPT('n')||(1000+(rand()*100|0)),Q=1.022,R0=100;
+    // phases : des « autoroutes » (trous presque alignés -> la bille en traverse plein d'un coup) entre des zones éparpillées
+    const gaps=[];let gc=rnd(0,TAU),seg=0,hw=false;for(let j=0;j<N;j++){if(--seg<=0){hw=!hw;seg=hw?(40+rand()*70|0):(25+rand()*35|0);}
+      gc+=hw?rnd(-.035,.035):rnd(-.34,.34);gaps.push(gc);}
+    Object.assign(this,{N,Q,R0,RS:270,V:OPT('speed')||2000,k:0,rot:0,sp:rnd(.4,.7)*(rand()<.5?-1:1),g:rnd(1.45,1.65),gaps,h0:rnd(0,360),state:'play',t:0,flash:0,nq:0,run:0,mw:0,lb:0,zt:0,vol:.13,bt:.05});
     this.ls=Math.log(this.RS/R0);const q=gaps[0]+rnd(.5,.9)*(this.sp>0?1:-1)+rnd(-.2,.2),sv=this.V/this.sc();
     this.b={x:0,y:0,vx:Math.cos(q)*sv,vy:Math.sin(q)*sv,tr:[]};},
   rad(j){return this.R0*Math.pow(this.Q,j);},
   sc(){return this.RS/this.rad(this.k);},
   inGap(j,a){let d=a-(this.gaps[j]+this.rot);d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)<this.g/2;},
   step(dt){this.t+=dt;this.rot+=this.sp*dt;this.flash=Math.max(0,this.flash-dt*3);this.nq=Math.max(0,this.nq-dt);
+    this.vol+=((this.run>0||this.flash>.5?1.4:.13)-this.vol)*Math.min(1,dt*(this.run?20:3));
+    if(this.state==='play'){this.bt-=dt;if(this.bt<=0){this.bt+=this.run?.13:.22;snd('n',this.vol,0);}}
     // zoom lissé en échelle log
     // pendant la traversée, la caméra ne bouge pas (on voit la bille filer à travers les cercles) ;
     // elle ne dézoome que si la bille sort de l'écran, puis se recale sur le nouvel espace après le rebond
@@ -1418,7 +1422,7 @@ sims.escape={name:'29 · Escape',hook:'Every ring it breaks plays the next note'
       let d=Math.hypot(b.x,b.y);
       while(this.k<this.N&&d+br>=this.rad(this.k)){const a=Math.atan2(b.y,b.x);
         if(this.inGap(this.k,a)){this.mw=Math.max(this.mw||0,this.t-(this.lb||0));this.lb=this.t;this.k++;this.run++;this.flash=1;
-          if(this.nq<=0){snd('n',1,.02);this.nq=.05;}snd('x',.3,.03,{s:'pop',rk:1.1+Math.min(this.run,20)*.04});
+          snd('x',.8,.03,{s:'pop',rk:1.1+Math.min(this.run,30)*.03});if(this.run===1)snd('w',1.2,.1);
           const s=Math.exp(this.ls);burst(CX+b.x*s,CY+b.y*s,-1,5,400);
           if(this.k>=this.N){this.state='win';this.end=3;this.tw=this.t;snd('f',1,0);snd('x',1,0,{s:'boom',r:1.2,dry:true});break;}}
         else{// mur plein : rebond, la bille reste dans son espace
@@ -1426,7 +1430,7 @@ sims.escape={name:'29 · Escape',hook:'Every ring it breaks plays the next note'
           if(dot>0){b.vx-=2*dot*nx;b.vy-=2*dot*ny;}b.x=nx*R;b.y=ny*R;
           {const tq=rnd(-.3,.3),c=Math.cos(tq),sn=Math.sin(tq),vx=b.vx*c-b.vy*sn,vy=b.vx*sn+b.vy*c;if(vx*nx+vy*ny<-.25*Math.hypot(vx,vy)){b.vx=vx;b.vy=vy;}}// casse la résonance
           const sv=this.V/this.sc(),cur=Math.hypot(b.vx,b.vy);b.vx*=sv/cur;b.vy*=sv/cur;
-          if(this.run===0)snd('x',.25,.05,{s:'knock',rk:1.9});this.run=0;break;}}}
+          if(this.run===0)snd('x',.12,.05,{s:'knock',rk:1.9});this.run=0;break;}}}
     const s=Math.exp(this.ls);b.tr.push(b.x,b.y);if(b.tr.length>60)b.tr.splice(0,2);},
   draw(){const left=this.N-this.k,s=Math.exp(this.ls),b=this.b;
     ctx.lineCap='butt';

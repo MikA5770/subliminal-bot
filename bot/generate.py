@@ -86,7 +86,7 @@ def pick_options(mode, state):
     if mode in BURST_MODES:
         opts["inst"] = "piano"  # vraies notes de piano (échantillons CC0)
     # Sons rigolos : une mélodie célèbre (domaine public) jouée note après note par un animal. Le côté ridicule fait réagir.
-    if mode in FUN_MODES and (os.environ.get("ANIMAL") or random.random() < 0.6):
+    if mode in FUN_MODES and mode != "escape" and (os.environ.get("ANIMAL") or random.random() < 0.6):
         animal = os.environ.get("ANIMAL") or random.choice(list(ANIMALS))
         tune = os.environ.get("TUNE") or random.choice(list(TUNES))
         opts["inst"], opts["mel"] = animal, tune
@@ -95,6 +95,10 @@ def pick_options(mode, state):
             opts["hook"] = random.choice([f"{TUNES[tune]} but every note is a {ANIMALS[animal]}",
                                           f"Every bounce is a {ANIMALS[animal]}. Guess the song",
                                           f"Turn your sound on. Every hit is a {ANIMALS[animal]}"])
+    if mode == "escape" and "mel" not in opts:  # toujours une musique connue (domaine public), au piano
+        tune = os.environ.get("TUNE") or random.choice(["elise", "ode", "mountain", "turkish", "entertainer", "jingle", "nachtmusik"])
+        opts["inst"], opts["mel"] = "piano", tune
+        opts["fun"] = TUNES[tune]
     if mode in ("piano", "pendulum"):
         opts["mel"] = random.choice([x for x in MELODIES if x != "run"])
     elif mode == "glass":

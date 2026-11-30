@@ -166,10 +166,10 @@ MODES = {
     },
     "escape": {
         "series": "Escape 1000", "keyword": "Ball breaks 800+ rings to escape, satisfying simulation",
-        "hooks": ["One ball. 800 rings. Will it escape?", "Watch it smash 100 rings in one shot", "Turn your sound on and wait for it"],
+        "hooks": ["One ball. 1000 rings. Will it escape?", "Watch it smash 100 rings in one shot", "Turn your sound on and wait for it"],
         "question": "Did you think it would make it?",
         "tags": ["#satisfying", "#bouncingball", "#oddlysatisfying", "#simulation"],
-        "hue": False, "min": 30, "max": 85,
+        "hue": False, "min": 34, "max": 75,
     },
     "fill": {
         "series": "Fill", "keyword": "Multiplying balls fill a shape (wait for the mosaic wave!)",
@@ -237,7 +237,7 @@ def interesting(mode, info):
     if d < m["min"] or d > m["max"]:
         return None
     if mode == "escape":
-        if info["state"] != "win" or info.get("mw", 0) > 2.2:  # jamais de longue attente sans casse
+        if info["state"] != "win" or info.get("mw", 0) > 3.0:  # jamais de longue attente sans casse
             return None
         return 10 - info["mw"]
     if mode in ("rings", "maze"):
