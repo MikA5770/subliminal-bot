@@ -1394,36 +1394,36 @@ sims.arena={name:'28 · Arena battle',hook:'Comment your pick! Last one standing
   info(){return{state:this.state,n:this.balls.length,winner:this.balls[0]&&this.balls[0].name,kind:this.kind,team:this.team,dur:+this.t.toFixed(1)};}
 };
 
-/* ---------- Format : Escape « pile infinie » (800+ cercles, vue zoomée sur le cercle intérieur) ---------- */
-sims.escape={name:'29 · Escape 1000',hook:'800+ rings. Will it escape?',inst:'musicbox',mel:'run',
-  init(){const NR=OPT('n')||(800+(rand()*200|0));Object.assign(this,{NR,k:0,R:400,SP:7,off:0,rot:rnd(0,TAU),sp:rnd(.9,1.4)*(rand()<.5?-1:1),
-      g:rnd(1.15,1.35),dq:rnd(.0035,.007)*(rand()<.5?-1:1),h0:rnd(0,360),time:OPT("time")||30,state:'play',tr:[],t:0,flash:0,streak:0,streakT:0});
-    this.b={x:CX,y:CY-80,vx:rnd(300,480)*(rand()<.5?-1:1),vy:-200,r:14};},
+/* ---------- Format : Escape (des centaines de cercles, cassés UN PAR UN quand la balle passe par le trou) ---------- */
+sims.escape={name:'29 · Escape',hook:'Every ring it breaks plays the next note',inst:'musicbox',mel:'run',
+  init(){const N=OPT('n')||(400+(rand()*120|0)),R0=70,R1=470;Object.assign(this,{N,R0,SP:(R1-R0)/N,k:0,rot:rnd(0,TAU),sp:rnd(.7,1.1)*(rand()<.5?-1:1),
+      g:rnd(.9,1.1),dq:rnd(.012,.025)*(rand()<.5?-1:1),h0:rnd(0,360),state:'play',tr:[],t:0,s:1,flash:0});
+    this.s=this.scaleFor(R0);this.b={x:CX,y:CY-R0*.3,vx:R0*rnd(3,4)*(rand()<.5?-1:1),vy:-R0*2,r:R0*.06};},
+  rk(){return this.R0+this.k*this.SP;},
+  scaleFor(r){return clamp(360/r,.85,6);},
   gapAt(j){return this.rot+j*this.dq;},
-  inGapJ(j,a){let d=a-this.gapAt(j);d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)<this.g/2-.04;},
-  step(dt){const b=this.b;this.t+=dt;this.rot+=this.sp*dt;this.off*=Math.pow(.0005,dt);this.flash=Math.max(0,this.flash-dt*3);this.streakT-=dt;
-    if(this.state==='play'){this.time-=dt;if(this.time<=0){this.time=0;this.state='lose';this.end=3;snd('s',1,0);}}
-    move(b,dt,900);const d=Math.hypot(b.x-CX,b.y-CY);
-    if(this.k>=this.NR){if(this.state==='play'){this.state='win';this.end=3.5;snd('f',1,0);snd('x',1,0,{s:'boom',r:1.2,dry:true});burst(b.x,b.y,-1,120,1300);}boxBounce(b,0,0,W,H);}
-    else if(d+b.r>=this.R){const a=Math.atan2(b.y-CY,b.x-CX);
-      if(this.state==='play'&&this.inGapJ(this.k,a)){let n=0;while(this.k<this.NR&&this.inGapJ(this.k,a)&&n<400){this.k++;n++;}
-        this.off+=n*this.SP;this.flash=1;this.streak=n;this.streakT=1.1;ringBurst(CX,CY,this.R,(this.h0+this.k*3)%360);
-        snd('n',1,.03);snd('x',Math.min(1,.4+n*.01),.05,{s:'pop',rk:1.1});if(n>25)snd('x',.7,.1,{s:'glass',r:1.3});
-        if(this.k<this.NR&&!this.inGapJ(this.k,a)&&reflect(b,CX,CY,this.R))keepSpeed(b,720,1300);}
-      else if(reflect(b,CX,CY,this.R)){snd('n',imp(b));keepSpeed(b,720,1300);}}
-    this.tr.push(b.x,b.y);if(this.tr.length>40)this.tr.splice(0,2);},
-  draw(){ctx.lineCap='round';ctx.lineWidth=3.4;const left=this.NR-this.k;
-    for(let j=this.k;j<this.NR;j++){const r=this.R+this.off+(j-this.k)*this.SP;if(r>1500)break;const gc=this.gapAt(j);
-      ctx.beginPath();ctx.arc(CX,CY,r,gc+this.g/2,gc-this.g/2+TAU);ctx.strokeStyle=`hsl(${(this.h0+j*3)%360},95%,${j===this.k?72:62}%)`;ctx.stroke();}
-    if(this.flash>0){ctx.beginPath();ctx.arc(CX,CY,this.R,0,TAU);ctx.lineWidth=10;ctx.strokeStyle=`rgba(255,255,255,${this.flash*.7})`;ctx.stroke();}
+  inGapJ(j,a){let d=a-this.gapAt(j);d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)<this.g/2;},
+  step(dt){const b=this.b;this.t+=dt;this.rot+=this.sp*dt;this.flash=Math.max(0,this.flash-dt*4);
+    const R=this.rk();this.s+=(this.scaleFor(R)-this.s)*Math.min(1,dt*3);
+    const sub=4;for(let q=0;q<sub;q++){const h=dt/sub;
+      if(this.k<this.N)b.r=Math.min(R*.06,9);
+      move(b,h,this.k<this.N?R*3.2:900);
+      if(this.k>=this.N){if(this.state==='play'){this.state='win';this.end=3.5;snd('f',1,0);snd('x',1,0,{s:'boom',r:1.2,dry:true});burst(b.x,b.y,-1,120,1300);}boxBounce(b,0,0,W,H);continue;}
+      const r=this.rk(),d=Math.hypot(b.x-CX,b.y-CY);
+      if(d+b.r>=r){const a=Math.atan2(b.y-CY,b.x-CX);
+        if(this.inGapJ(this.k,a)){if(d-b.r>r){this.k++;this.flash=1;b.vx*=.8;b.vy*=.8;snd('n',1,.02);snd('x',.4,.04,{s:'pop',rk:1.2});ringBurst(CX,CY,r,(this.h0+this.k*1.5)%360);}}
+        else if(reflect(b,CX,CY,r)){snd('x',.25,.05,{s:'knock',rk:1.9});keepSpeed(b,r*3.2,r*6);}}}
+    this.tr.push(b.x,b.y);if(this.tr.length>30)this.tr.splice(0,2);},
+  draw(){const s=this.s,left=this.N-this.k;ctx.save();ctx.translate(CX,CY);ctx.scale(s,s);ctx.translate(-CX,-CY);ctx.lineCap='round';ctx.lineWidth=2.4/s;
+    for(let j=this.k;j<this.N;j++){const r=this.R0+j*this.SP;if(r*s>1300)break;const gc=this.gapAt(j);
+      ctx.beginPath();ctx.arc(CX,CY,r,gc+this.g/2,gc-this.g/2+TAU);ctx.strokeStyle=`hsl(${(this.h0+j*1.5)%360},90%,${j===this.k?74:60}%)`;ctx.stroke();}
+    if(this.flash>0&&this.k<this.N){ctx.beginPath();ctx.arc(CX,CY,this.rk(),0,TAU);ctx.lineWidth=6/s;ctx.strokeStyle=`rgba(255,255,255,${this.flash*.6})`;ctx.stroke();}
     const tr=this.tr,b=this.b;for(let i=0;i<tr.length;i+=2){const q=i/tr.length;ctx.beginPath();ctx.arc(tr[i],tr[i+1],b.r*q,0,TAU);ctx.fillStyle=`rgba(255,255,255,${q*.5})`;ctx.fill();}
-    glowBall(b.x,b.y,b.r,'#fff');
-    ctx.save();ctx.font=`800 ${left>999?120:140}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=10;ctx.strokeStyle='rgba(0,0,0,.55)';
-    ctx.globalAlpha=.92;ctx.strokeText(left,CX,CY);ctx.fillStyle='#fff';ctx.fillText(left,CX,CY);ctx.restore();
-    if(this.streakT>0&&this.streak>1){ctx.globalAlpha=clamp(this.streakT/.3,0,1);big(`-${this.streak}`,CY+120,70,'#ffe66d');ctx.globalAlpha=1;}
-    timer(this.time,this.state==='play');
-    if(this.state==='win')popBig('ESCAPED!',CY-560,130,'#ffffff');if(this.state==='lose')popBig("TIME'S UP!",CY-560,120,'#ffffff');},
-  info(){return{state:this.state,left:this.NR-this.k,total:this.NR,time:+this.time.toFixed(1)};}
+    glowBall(b.x,b.y,b.r,'#fff');ctx.restore();
+    ctx.save();ctx.font=`800 120px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=10;ctx.strokeStyle='rgba(0,0,0,.55)';
+    ctx.globalAlpha=.9;ctx.strokeText(left,CX,CY);ctx.fillStyle='#fff';ctx.fillText(left,CX,CY);ctx.restore();
+    if(this.state==='win')popBig('ESCAPED!',CY-560,130,'#ffffff');},
+  info(){return{state:this.state,left:this.N-this.k,total:this.N,dur:+this.t.toFixed(1)};}
 };
 
 /* ---------- Format : ovale troué (chaque balle qui passe par le trou devient 2) ---------- */

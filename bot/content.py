@@ -166,10 +166,10 @@ MODES = {
     },
     "escape": {
         "series": "Escape 1000", "keyword": "Ball breaks 800+ rings to escape, satisfying simulation",
-        "hooks": ["800+ rings. 30 seconds. Will it escape?", "Watch it break 100 rings at once", "Can one ball break 1000 rings?"],
+        "hooks": ["Every ring it breaks plays the next note", "500 rings. One at a time", "Turn your sound on and wait for it"],
         "question": "Did you think it would make it?",
         "tags": ["#satisfying", "#bouncingball", "#oddlysatisfying", "#simulation"],
-        "hue": False, "min": 15, "max": 40,
+        "hue": False, "min": 25, "max": 58,
     },
     "fill": {
         "series": "Fill", "keyword": "Multiplying balls fill a shape (wait for the mosaic wave!)",
@@ -236,7 +236,9 @@ def interesting(mode, info):
     d = info["dur"]
     if d < m["min"] or d > m["max"]:
         return None
-    if mode in ("rings", "maze", "escape"):
+    if mode == "escape":
+        return 8 if info["state"] == "win" else None
+    if mode in ("rings", "maze"):
         if info["state"] == "win":
             # Victoire de justesse = suspense jusqu'à la fin
             return 10 - info["time"] if info["time"] <= 8 else 1
