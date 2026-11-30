@@ -253,9 +253,9 @@ sims.rings={name:'1 · Escape rings',hook:'Can the ball escape all 16 rings befo
   init(){this.b={x:CX,y:CY-40,vx:rnd(350,600)*(rand()<.5?-1:1),vy:-300,r:13};this.rings=[];
     const v=OPT('v')!=null?OPT('v'):(rand()<.75?4:rand()*4|0);this.v=v;
     if(v===4){// « mur » de cercles serrés : trous presque alignés (spirale légère) -> la balle en casse plein d'un coup
-      const NR=60+(rand()*40|0),R0=70,R1=460,spc=(R1-R0)/(NR-1),off=rnd(.012,.035)*(rand()<.5?-1:1),base=rnd(0,TAU),sp=rnd(.55,.85)*(rand()<.5?-1:1),h0=rnd(0,360);
+      const NR=42+(rand()*20|0),R0=90,R1=460,spc=(R1-R0)/(NR-1),off=rnd(.01,.028)*(rand()<.5?-1:1),base=rnd(0,TAU),sp=rnd(.55,.85)*(rand()<.5?-1:1),h0=rnd(0,360);
       this.b.r=9;this.b.x=CX;this.b.y=CY;this.b.vy=-200;
-      for(let i=0;i<NR;i++){const r=R0+i*spc;this.rings.push({r,rot:base+i*off+rnd(-.04,.04),sp:sp*(1+i*.0015),gap:Math.max(.34,40/r),hue:(h0+i*6)%360,alive:true,thin:1});}
+      for(let i=0;i<NR;i++){const r=R0+i*spc;this.rings.push({r,rot:base+i*off+rnd(-.04,.04),sp:sp*(1+i*.0015),gap:Math.max(.46,46/r),hue:(h0+i*7)%360,alive:true,thin:1});}
       this.time=40;this.state="play";this.tr=[];this.total=NR;return;}
     const NR=[16,24,16,10][v],SPC=[25,16,25,38][v],GP=[.85,.62,.85,1.05][v];
     for(let i=0;i<NR;i++)this.rings.push({r:115+i*SPC,rot:i*.22,sp:(.85+i*.03)*(v===2&&i%2?-1:1)*(v===3?1.35:1),gap:GP,hue:i,alive:true});
@@ -277,7 +277,7 @@ sims.rings={name:'1 · Escape rings',hook:'Can the ball escape all 16 rings befo
     this.tr.push(b.x,b.y);if(this.tr.length>40)this.tr.splice(0,2);
   },
   draw(){ctx.lineCap='round';
-    if(this.v===4){const left=this.rings.filter(r=>r.alive).length;ctx.lineWidth=3.2;
+    if(this.v===4){const left=this.rings.filter(r=>r.alive).length;ctx.lineWidth=3.6;
       for(const r of this.rings){if(!r.alive)continue;ctx.beginPath();ctx.arc(CX,CY,r.r,r.rot+r.gap,r.rot+TAU);ctx.strokeStyle=`hsl(${r.hue},95%,64%)`;ctx.stroke();}
       ctx.save();ctx.font=`800 ${left>99?64:76}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=8;ctx.strokeStyle='rgba(0,0,0,.6)';
       ctx.strokeText(left,CX,CY);ctx.fillStyle='#fff';ctx.fillText(left,CX,CY);ctx.restore();
