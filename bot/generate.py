@@ -167,14 +167,14 @@ def platform_version(page, src, handle, dst, plat):
         filt += ";[b]null[o0]"
     # TikTok et Instagram repassent la vidéo à 30 i/s en sautant des images (saccades) : on livre nous-mêmes du 30 i/s,
     # chaque image fusionnant 2 images du rendu à 60 i/s (léger flou de bouger, mouvement plus doux). YouTube garde le 60 i/s.
-    out_fps = FPS if plat == "youtube" else 30
+    out_fps = FPS  # 60 i/s partout, en 1080x1920 (choix de Mikail)
     filt += f";[o0]tmix=frames=2:weights='1 1',fps={out_fps}[o]" if out_fps != FPS else ";[o0]null[o]"
     gop = max(1, out_fps // 2)
     subprocess.run(inputs + ["-filter_complex", filt, "-map", "[o]", "-map", "0:a?",
                              # réglages recommandés par Instagram : profil High, 2 B-frames, GOP fermé = moitié des i/s, débit élevé
                              "-c:v", "libx264", "-preset", "medium", "-crf", "15", "-profile:v", "high", "-bf", "2",
                              "-g", str(gop), "-keyint_min", str(gop), "-sc_threshold", "0", "-flags", "+cgop",
-                             "-maxrate", "16M", "-bufsize", "32M", "-pix_fmt", "yuv420p", "-r", str(out_fps),
+                             "-maxrate", "20M", "-bufsize", "40M", "-pix_fmt", "yuv420p", "-r", str(out_fps),
                              "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
                              "-shortest", "-movflags", "+faststart", str(dst)], check=True)
     if png:
