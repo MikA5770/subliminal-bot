@@ -166,10 +166,10 @@ MODES = {
     },
     "escape": {
         "series": "Escape 1000", "keyword": "Ball breaks 800+ rings to escape, satisfying simulation",
-        "hooks": ["Every ring it breaks plays the next note", "500 rings. One at a time", "Turn your sound on and wait for it"],
+        "hooks": ["Every ring it breaks plays the next note", "800 rings. One at a time", "Turn your sound on and wait for it"],
         "question": "Did you think it would make it?",
         "tags": ["#satisfying", "#bouncingball", "#oddlysatisfying", "#simulation"],
-        "hue": False, "min": 25, "max": 58,
+        "hue": False, "min": 30, "max": 85,
     },
     "fill": {
         "series": "Fill", "keyword": "Multiplying balls fill a shape (wait for the mosaic wave!)",
