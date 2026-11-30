@@ -251,7 +251,13 @@ const sims={};
 
 sims.rings={name:'1 · Escape rings',hook:'Can the ball escape all 16 rings before time runs out?',inst:'musicbox',mel:'run',
   init(){this.b={x:CX,y:CY-40,vx:rnd(350,600)*(rand()<.5?-1:1),vy:-300,r:13};this.rings=[];
-    const v=OPT('v')!=null?OPT('v'):(rand()*4|0);this.v=v;const NR=[16,24,16,10][v],SPC=[25,16,25,38][v],GP=[.85,.62,.85,1.05][v];
+    const v=OPT('v')!=null?OPT('v'):(rand()<.75?4:rand()*4|0);this.v=v;
+    if(v===4){// « mur » de cercles serrés : trous presque alignés (spirale légère) -> la balle en casse plein d'un coup
+      const NR=60+(rand()*40|0),R0=70,R1=460,spc=(R1-R0)/(NR-1),off=rnd(.012,.035)*(rand()<.5?-1:1),base=rnd(0,TAU),sp=rnd(.55,.85)*(rand()<.5?-1:1),h0=rnd(0,360);
+      this.b.r=9;this.b.x=CX;this.b.y=CY;this.b.vy=-200;
+      for(let i=0;i<NR;i++){const r=R0+i*spc;this.rings.push({r,rot:base+i*off+rnd(-.04,.04),sp:sp*(1+i*.0015),gap:Math.max(.34,40/r),hue:(h0+i*6)%360,alive:true,thin:1});}
+      this.time=40;this.state="play";this.tr=[];this.total=NR;return;}
+    const NR=[16,24,16,10][v],SPC=[25,16,25,38][v],GP=[.85,.62,.85,1.05][v];
     for(let i=0;i<NR;i++)this.rings.push({r:115+i*SPC,rot:i*.22,sp:(.85+i*.03)*(v===2&&i%2?-1:1)*(v===3?1.35:1),gap:GP,hue:i,alive:true});
     this.time=45;this.state='play';this.tr=[];},
   step(dt){const b=this.b;
@@ -261,7 +267,7 @@ sims.rings={name:'1 · Escape rings',hook:'Can the ball escape all 16 rings befo
     const ring=this.rings.find(r=>r.alive);
     if(ring){const d=Math.hypot(b.x-CX,b.y-CY);
       if(d+b.r>=ring.r){
-        if(this.state==='play'&&inGap(b,CX,CY,ring.rot,ring.gap)){if(d-b.r>ring.r){ring.alive=false;ringBurst(CX,CY,ring.r,262);snd('s',.9,0);snd('n',1,0);}}
+        if(this.state==='play'&&inGap(b,CX,CY,ring.rot,ring.gap)){if(d-b.r>ring.r){ring.alive=false;ringBurst(CX,CY,ring.r,ring.thin?ring.hue:262);if(ring.thin){snd('n',1,.03);snd('x',.45,.06,{s:'pop',rk:1.2});}else{snd('s',.9,0);snd('n',1,0);}}}
         else if(reflect(b,CX,CY,ring.r)){snd('n',imp(b));keepSpeed(b,800,1700);}
       }
     }else{
@@ -271,6 +277,14 @@ sims.rings={name:'1 · Escape rings',hook:'Can the ball escape all 16 rings befo
     this.tr.push(b.x,b.y);if(this.tr.length>40)this.tr.splice(0,2);
   },
   draw(){ctx.lineCap='round';
+    if(this.v===4){const left=this.rings.filter(r=>r.alive).length;ctx.lineWidth=3.2;
+      for(const r of this.rings){if(!r.alive)continue;ctx.beginPath();ctx.arc(CX,CY,r.r,r.rot+r.gap,r.rot+TAU);ctx.strokeStyle=`hsl(${r.hue},95%,64%)`;ctx.stroke();}
+      ctx.save();ctx.font=`800 ${left>99?64:76}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=8;ctx.strokeStyle='rgba(0,0,0,.6)';
+      ctx.strokeText(left,CX,CY);ctx.fillStyle='#fff';ctx.fillText(left,CX,CY);ctx.restore();
+      const tr=this.tr,b=this.b;for(let i=0;i<tr.length;i+=2){const k=i/tr.length;ctx.beginPath();ctx.arc(tr[i],tr[i+1],b.r*k,0,TAU);ctx.fillStyle=`rgba(255,255,255,${k*.5})`;ctx.fill();}
+      glowBall(b.x,b.y,b.r,'#fff');timer(this.time,this.state==='play');
+      bigBump('left',left,`${left} ${left===1?'RING':'RINGS'} LEFT`,1750,44,'rgba(255,255,255,.75)');
+      if(this.state==='win')popBig('ESCAPED!',CY-560,130,'#ffffff');if(this.state==='lose')popBig("TIME'S UP!",CY-560,120,'#ffffff');return;}
     for(const r of this.rings){if(!r.alive)continue;ctx.beginPath();ctx.arc(CX,CY,r.r,r.rot+r.gap,r.rot+TAU);ctx.lineWidth=4;
       ctx.strokeStyle=`hsla(262,75%,${90-r.hue*2.4}%,${1-r.hue*.035})`;ctx.shadowColor='#8b5cf6';ctx.shadowBlur=18;ctx.stroke();}
     ctx.shadowBlur=0;const tr=this.tr,b=this.b;
@@ -282,7 +296,7 @@ sims.rings={name:'1 · Escape rings',hook:'Can the ball escape all 16 rings befo
     if(this.state==='win')popBig('ESCAPED!',CY,130,'#ffffff');
     if(this.state==='lose')popBig("TIME'S UP!",CY,120,'#f0abfc');
   },
-  info(){return{state:this.state,left:this.rings.filter(r=>r.alive).length,time:+this.time.toFixed(1)};}
+  info(){return{state:this.state,left:this.rings.filter(r=>r.alive).length,total:this.rings.length,v:this.v,time:+this.time.toFixed(1)};}
 };
 
 sims.multiply={name:'2 · +2 per escape',hook:'Every escape = 2 new balls. Can the ring hold 512?',inst:'marimba',mel:'run',

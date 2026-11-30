@@ -81,6 +81,8 @@ def pick_options(mode, state):
         opts["hook"] = {"gap": f"Last {who} inside the circle wins. Comment yours",
                         "sumo": f"The ring shrinks. Last {who} standing wins",
                         "hp": f"Every hit hurts. Last {who} alive wins"}[opts["kind"]]
+    if mode == "rings":
+        opts["v"] = 4 if random.random() < 0.8 else random.randrange(4)  # mur de cercles serrés le plus souvent
     if mode in BURST_MODES:
         opts["inst"] = "piano"  # vraies notes de piano (échantillons CC0)
     # Sons rigolos : une mélodie célèbre (domaine public) jouée note après note par un animal. Le côté ridicule fait réagir.

@@ -19,7 +19,7 @@ SECRET_WORDS = [
 MODES = {
     "rings": {
         "series": "Escape", "keyword": "Satisfying ball escape simulation",
-        "hooks": ["You can't look away", "16 rings. 45 seconds. Don't blink", "Watch until the last ring"],
+        "hooks": ["Will the ball escape?", "It breaks 10 rings at once. Wait for it", "Can it break every ring in 40 seconds?"],
         "question": "Did you think it would make it?",
         "tags": ["#satisfying", "#oddlysatisfying", "#ballescape", "#hypnotic"],
         "hue": False, "min": 25, "max": 52,
