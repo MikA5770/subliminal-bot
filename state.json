@@ -1,6 +1,5 @@
 {
   "history": [
-    "battle",
     "pendulum",
     "flags",
     "multiply",
@@ -29,7 +28,8 @@
     "split",
     "clubwar",
     "oval",
-    "chompers"
+    "chompers",
+    "fill"
   ],
   "episodes": {
     "multiply": 2,
@@ -49,7 +49,7 @@
     "spinners": 1,
     "chompers": 2,
     "overflow": 1,
-    "fill": 1,
+    "fill": 2,
     "clubwar": 1,
     "oval": 1
   },
