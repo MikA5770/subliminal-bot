@@ -1424,7 +1424,7 @@ sims.escape={name:'29 · Escape',hook:'One ball. 1000 rings. Will it escape?',in
       let d=Math.hypot(b.x,b.y);
       while(this.k<this.N&&d+br>=this.rad(this.k)){const a=Math.atan2(b.y,b.x);
         if(this.inGap(this.k,a)){this.mw=Math.max(this.mw||0,this.t-(this.lb||0));this.lb=this.t;this.k++;this.run++;this.flash=1;
-          if(this.brk==='pop')snd('x',.8,.03,{s:'pop',rk:1.1+Math.min(this.run,30)*.03});else snd('x',.75,.028,{s:this.brk,rk:.8+Math.min(this.run,50)*.025+rnd(-.06,.06)});if(this.run===1){snd('w',1.2,.1);snd('m',1,0);}
+          if(this.brk==='pop')snd('x',.8,.03,{s:'pop',rk:1.1+Math.min(this.run,30)*.03});else snd('x',.7,.04,{s:this.brk,rk:.88+Math.min(this.run,50)*.004+rnd(-.08,.08)});if(this.run===1){snd('w',1.2,.1);snd('m',1,0);}
           const s=Math.exp(this.ls);burst(CX+b.x*s,CY+b.y*s,-1,5,400);
           if(this.k>=this.N){this.state='win';this.end=3;this.tw=this.t;snd('m',1,0);snd('f',1,0);snd('x',1,0,{s:'boom',r:1.2,dry:true});break;}}
         else{// mur plein : rebond, la bille reste dans son espace

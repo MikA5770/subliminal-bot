@@ -97,7 +97,7 @@ def pick_options(mode, state):
                                           f"Turn your sound on. Every hit is a {ANIMALS[animal]}"])
     if mode == "escape":
         # ESC_STYLE=silent : pas de mélodie (on ajoute un son tendance dans l'appli) ; cat : chaque cercle cassé fait miaou
-        style = os.environ.get("ESC_STYLE") or random.choice(["tune", "tune", "cat"])
+        style = os.environ.get("ESC_STYLE") or random.choice(["tune", "tune", "cat", "dog"])
         tune = os.environ.get("TUNE") or random.choice(["elise", "ode", "mountain", "turkish", "entertainer", "jingle", "nachtmusik"])
         opts["inst"], opts["mel"] = random.choice(["marimba", "musicbox", "kalimba"]), tune  # pas de piano
         if style == "silent":
@@ -105,10 +105,12 @@ def pick_options(mode, state):
             opts["hook"] = "One ball. 1000 rings. Will it escape?"
         else:
             opts["fun"] = TUNES[tune]
-        if style == "cat":
-            opts["brk"] = "cat"
-            opts["fun"] = f"{TUNES[tune]}, and every broken ring meows"
-            opts["hook"] = random.choice(["Every ring it breaks goes MEOW", "1000 rings. 1000 meows", "Turn your sound on. Every ring is a cat"])
+        if style in ("cat", "dog"):
+            opts["brk"] = style
+            cry = {"cat": "MEOW", "dog": "WOOF"}[style]
+            opts["fun"] = f"{TUNES[tune]}, and every broken ring goes {cry.lower()}"
+            opts["hook"] = random.choice([f"Every ring it breaks goes {cry}", f"1000 rings. 1000 {cry.lower()}s",
+                                          f"Turn your sound on. Every ring is a {style}"])
     if mode in ("piano", "pendulum"):
         opts["mel"] = random.choice([x for x in MELODIES if x != "run"])
     elif mode == "glass":
