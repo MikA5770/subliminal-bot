@@ -1,6 +1,5 @@
 {
   "history": [
-    "flags",
     "multiply",
     "crusher",
     "bricks",
@@ -29,7 +28,8 @@
     "oval",
     "chompers",
     "fill",
-    "escape"
+    "escape",
+    "flagwar"
   ],
   "episodes": {
     "multiply": 2,
@@ -52,7 +52,8 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 1
+    "escape": 1,
+    "flagwar": 1
   },
   "words": [],
   "battle_day": "2026-11-18"
