@@ -1,6 +1,5 @@
 {
   "history": [
-    "pendulum",
     "flags",
     "multiply",
     "crusher",
@@ -29,7 +28,8 @@
     "clubwar",
     "oval",
     "chompers",
-    "fill"
+    "fill",
+    "escape"
   ],
   "episodes": {
     "multiply": 2,
@@ -51,9 +51,9 @@
     "overflow": 1,
     "fill": 2,
     "clubwar": 1,
-    "oval": 1
+    "oval": 1,
+    "escape": 1
   },
   "words": [],
-  "battle_day": "2026-11-18",
-  "next_mode": "escape"
+  "battle_day": "2026-11-18"
 }
