@@ -103,7 +103,16 @@ def pick_options(mode, state):
         style = os.environ.get("ESC_STYLE") or random.choice(["dog", "dog", "cat", "duck", "cow", "pig", "goat", "sheep", "frog"])
         tune = os.environ.get("TUNE") or random.choice(["elise", "ode", "mountain", "turkish", "entertainer", "jingle", "nachtmusik"])
         opts["inst"], opts["mel"] = random.choice(["marimba", "musicbox", "kalimba"]), tune  # pas de piano
-        if style == "silent":
+        if style == "happy":
+            # Calé sur le refrain de « Happy » (160 BPM, une phrase toutes les 6 s) : la vidéo démarre à 0:19 de la chanson,
+            # chaque « Because I'm happy » (0:25, 0:31, 0:37) déclenche une grosse traversée, et à 0:43 c'est l'évasion finale.
+            # La chanson n'est PAS intégrée : on l'ajoute dans CapCut / TikTok, en étouffant les passages dans le nid.
+            opts["bgm"] = 0
+            opts["n"] = random.randint(480, 600)
+            opts["win"] = [[5.65, 7.8], [11.65, 13.8], [17.65, 19.8]]
+            opts["fin"] = 23.65
+            opts["hook"] = random.choice(["Turn your sound on. Wait for it...", "One ball. Wait for the chorus", "Sound on. Watch it escape"])
+        elif style == "silent":
             opts["bgm"] = 0
             opts["hook"] = "One ball. 1000 rings. Will it escape?"
         else:
@@ -453,6 +462,24 @@ def main():
     if idea:
         for k in post["captions"]:
             post["captions"][k] = post["captions"][k].replace("\n\n", f"\n\n{opts['credit']} 💜 Drop yours in the comments.\n\n", 1)
+    if opts.get("win"):  # plan de montage CapCut : où la musique est nette / étouffée
+        bt = info.get("brk") or []
+        net = []
+        for a0, b0 in opts["win"]:
+            inside = [t for t in bt if a0 - .05 <= t <= b0 + .6]
+            if inside:
+                net.append([round(inside[0] - .15, 2), round(inside[-1] + .3, 2)])
+        fin = [t for t in bt if t >= opts["fin"] - .05]
+        if fin:
+            net.append([round(fin[0] - .15, 2), round(dur, 2)])
+        mm = lambda x: f"{int(x // 60)}:{x % 60:05.2f}"
+        lines = ["Chanson : Happy – Pharrell Williams (à ajouter dans CapCut / TikTok)",
+                 "Place le début de la chanson à 0:19 (la fin du 1er couplet) au tout début de la vidéo.",
+                 "Musique NETTE (balle dans les trous) :"]
+        lines += [f"  {mm(x)} → {mm(y)}" for x, y in net]
+        lines += ["Tout le reste : effet étouffé / « sous l'eau »."]
+        post["capcut"] = {"song": "Happy – Pharrell Williams", "song_start": "0:19", "net": net}
+        (out / "montage.txt").write_text("\n".join(lines) + "\n")
     (out / "post.json").write_text(json.dumps(post, indent=2, ensure_ascii=False))
 
     if not a.no_state:

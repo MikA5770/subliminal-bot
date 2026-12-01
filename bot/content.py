@@ -234,6 +234,11 @@ def interesting(mode, info):
     """Renvoie un score (plus haut = meilleur) d'une partie simulée, ou None si elle est à rejeter."""
     m = MODES[mode]
     d = info["dur"]
+    if info.get("sync"):  # calé sur un refrain : l'évasion doit tomber à la fin du refrain (~29,5 s)
+        tw = info.get("tw") or 0
+        if info["state"] != "win" or not 27.8 <= tw <= 30.6:
+            return None
+        return 10 - abs(tw - 29.5)
     if d < m["min"] or d > m["max"]:
         return None
     if mode == "escape":

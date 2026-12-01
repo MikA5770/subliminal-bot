@@ -1406,12 +1406,25 @@ sims.escape={name:'29 · Escape',hook:'One ball. 1000 rings. Will it escape?',in
     const gaps=[];let gc=rnd(0,TAU),seg=0,hw=false;for(let j=0;j<N;j++){if(--seg<=0){hw=!hw;seg=hw?(40+rand()*70|0):(25+rand()*35|0);}
       gc+=hw?rnd(-.035,.035):rnd(-.34,.34);gaps.push(gc);}
     Object.assign(this,{N,Q,R0,RS:270,V:OPT('speed')||2000,k:0,rot:0,sp:rnd(.4,.7)*(rand()<.5?-1:1),g:rnd(1.45,1.65),gaps,h0:rnd(0,360),state:'play',t:0,flash:0,nq:0,run:0,mw:0,lb:0,zt:0,vol:1,bt:.05,brk:OPT('brk')||'pop',bgm:OPT('bgm')!==0});
-    this.ls=Math.log(this.RS/R0);const q=gaps[0]+rnd(.5,.9)*(this.sp>0?1:-1)+rnd(-.2,.2),sv=this.V/this.sc();
+    // mode « sync » : les traversées tombent dans des fenêtres de temps données (calées sur une musique)
+    this.win=OPT('win')||null;this.fin=OPT('fin')||0;this.brkT=[];
+    this.ls=Math.log(this.RS/R0);const q=this.win?gaps[0]+Math.PI:gaps[0]+rnd(.5,.9)*(this.sp>0?1:-1)+rnd(-.2,.2),sv=this.V/this.sc();
     this.b={x:0,y:0,vx:Math.cos(q)*sv,vy:Math.sin(q)*sv,tr:[]};},
   rad(j){return this.R0*Math.pow(this.Q,j);},
+  wantAt(t){if(this.fin&&t>=this.fin)return true;for(const [a,b] of this.win)if(t>=a&&t<=b)return true;return false;},
+  // choisit l'angle de rebond (petite variation, comme d'habitude) pour viser le trou ou l'éviter selon le moment
+  steer(b){const d0=Math.hypot(b.x,b.y),sp=Math.hypot(b.vx,b.vy),nx=b.x/d0,ny=b.y/d0;let best=null,bs=1e9;
+    for(let tq=-.7;tq<=.7001;tq+=.035){const c=Math.cos(tq),sn=Math.sin(tq),vx=(b.vx*c-b.vy*sn)/sp,vy=(b.vx*sn+b.vy*c)/sp;
+      if(vx*nx+vy*ny>-.25)continue;const L=-2*(b.x*vx+b.y*vy),T=L/sp,ha=Math.atan2(b.y+vy*L,b.x+vx*L);
+      let df=ha-(this.gaps[this.k]+this.rot+this.sp*T);df=Math.abs(Math.atan2(Math.sin(df),Math.cos(df)));
+      const want=this.wantAt(this.t+T);let sc;
+      if(want)sc=df+Math.abs(tq)*.05;else sc=(df>this.g/2+.15?0:10)+Math.abs(tq);
+      if(sc<bs){bs=sc;best=[vx*sp,vy*sp];}}
+    if(best){b.vx=best[0];b.vy=best[1];}},
   sc(){return this.RS/this.rad(this.k);},
   inGap(j,a){let d=a-(this.gaps[j]+this.rot);d=Math.atan2(Math.sin(d),Math.cos(d));return Math.abs(d)<this.g/2;},
-  step(dt){if(this.m0){this.m0=0;snd('m',0,0);}this.t+=dt;this.rot+=this.sp*dt;this.flash=Math.max(0,this.flash-dt*3);this.nq=Math.max(0,this.nq-dt);
+  step(dt){if(this.m0){this.m0=0;snd('m',0,0);}this.t+=dt;if(this.fin&&this.t>=this.fin)this.g=Math.min(5.6,this.g+dt*.35);// finale : les trous s'élargissent
+    this.rot+=this.sp*dt;this.flash=Math.max(0,this.flash-dt*3);this.nq=Math.max(0,this.nq-dt);
     if(this.state==='play'&&this.bgm){this.bt-=dt;if(this.bt<=0){this.bt+=.2;snd('n',1,0,{mus:1});}}
     // zoom lissé en échelle log
     // pendant la traversée, la caméra ne bouge pas (on voit la bille filer à travers les cercles) ;
@@ -1423,15 +1436,15 @@ sims.escape={name:'29 · Escape',hook:'One ball. 1000 rings. Will it escape?',in
       if(this.state!=='play')continue;
       let d=Math.hypot(b.x,b.y);
       while(this.k<this.N&&d+br>=this.rad(this.k)){const a=Math.atan2(b.y,b.x);
-        if(this.inGap(this.k,a)){this.mw=Math.max(this.mw||0,this.t-(this.lb||0));this.lb=this.t;this.k++;this.run++;this.flash=1;
-          if(this.brk==='pop')snd('x',.8,.03,{s:'pop',rk:1.1+Math.min(this.run,30)*.03});else snd('x',.7,.04,{s:this.brk,rk:.88+Math.min(this.run,50)*.004+rnd(-.08,.08)});if(this.run===1){snd('w',1.2,.1);snd('m',1,0);}
+        if(this.inGap(this.k,a)){(this.brkT=this.brkT||[]).push(+this.t.toFixed(2));this.mw=Math.max(this.mw||0,this.t-(this.lb||0));this.lb=this.t;this.k++;this.run++;this.flash=1;
+          if(this.brk==='pop')snd('x',this.win?.35:.8,.03,{s:'pop',rk:1.1+Math.min(this.run,30)*.03});else snd('x',.7,.04,{s:this.brk,rk:.88+Math.min(this.run,50)*.004+rnd(-.08,.08)});if(this.run===1){snd('w',1.2,.1);snd('m',1,0);}
           const s=Math.exp(this.ls);burst(CX+b.x*s,CY+b.y*s,-1,5,400);
           if(this.k>=this.N){this.state='win';this.end=3;this.tw=this.t;snd('m',1,0);snd('f',1,0);snd('x',1,0,{s:'boom',r:1.2,dry:true});break;}}
         else{// mur plein : rebond, la bille reste dans son espace
           const R=this.rad(this.k)-br,nx=b.x/d,ny=b.y/d,dot=b.vx*nx+b.vy*ny;
           if(dot>0){b.vx-=2*dot*nx;b.vy-=2*dot*ny;}b.x=nx*R;b.y=ny*R;
-          {const tq=rnd(-.3,.3),c=Math.cos(tq),sn=Math.sin(tq),vx=b.vx*c-b.vy*sn,vy=b.vx*sn+b.vy*c;if(vx*nx+vy*ny<-.25*Math.hypot(vx,vy)){b.vx=vx;b.vy=vy;}}// casse la résonance
-          const sv=this.V/this.sc(),cur=Math.hypot(b.vx,b.vy);b.vx*=sv/cur;b.vy*=sv/cur;
+          if(!this.win){const tq=rnd(-.3,.3),c=Math.cos(tq),sn=Math.sin(tq),vx=b.vx*c-b.vy*sn,vy=b.vx*sn+b.vy*c;if(vx*nx+vy*ny<-.25*Math.hypot(vx,vy)){b.vx=vx;b.vy=vy;}}// casse la résonance
+          const sv=this.V/this.sc(),cur=Math.hypot(b.vx,b.vy);b.vx*=sv/cur;b.vy*=sv/cur;if(this.win)this.steer(b);
           if(this.run===0)snd('x',.12,.05,{s:'knock',rk:1.9});else snd('m',0,0);this.run=0;break;}}}
     const s=Math.exp(this.ls);b.tr.push(b.x,b.y);if(b.tr.length>60)b.tr.splice(0,2);},
   draw(){const left=this.N-this.k,s=Math.exp(this.ls),b=this.b;
@@ -1445,7 +1458,7 @@ sims.escape={name:'29 · Escape',hook:'One ball. 1000 rings. Will it escape?',in
     const tr=b.tr;for(let i=0;i<tr.length;i+=2){const q=i/tr.length;ctx.globalAlpha=q*.8;ctx.beginPath();ctx.arc(CX+tr[i]*s,CY+tr[i+1]*s,4+q*8,0,TAU);ctx.fillStyle=`hsl(${(this.h0+i*6)%360},95%,65%)`;ctx.fill();}
     ctx.globalAlpha=1;glowBall(CX+b.x*s,CY+b.y*s,15+this.flash*4,'#ffffff');
     if(this.state==='win')popBig('ESCAPED!',CY-560,130,'#ffffff');},
-  info(){return{state:this.state,left:this.N-this.k,total:this.N,dur:+this.t.toFixed(1),tw:this.tw,mw:+(this.mw||0).toFixed(2)};}
+  info(){return{state:this.state,left:this.N-this.k,total:this.N,dur:+this.t.toFixed(1),tw:this.tw,mw:+(this.mw||0).toFixed(2),brk:this.brkT,sync:!!this.win};}
 };
 
 /* ---------- Format : ovale troué (chaque balle qui passe par le trou devient 2) ---------- */
