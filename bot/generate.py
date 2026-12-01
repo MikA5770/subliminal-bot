@@ -50,6 +50,8 @@ SHAPES = json.loads((Path(__file__).parent / "shapes.json").read_text())
 def pick_mode(state, forced=None):
     if forced:
         return forced
+    if state.get("next_mode"):  # format demandé pour le prochain épisode (une seule fois)
+        return state.pop("next_mode")
     recent = state["history"][-3:]
     choices = [m for m in MODES if m not in recent and m not in DROPPED and m != "battle"]
     # format phare (le plus vu chez les meilleures chaînes) : une vidéo sur trois
@@ -97,7 +99,8 @@ def pick_options(mode, state):
                                           f"Turn your sound on. Every hit is a {ANIMALS[animal]}"])
     if mode == "escape":
         # ESC_STYLE=silent : pas de mélodie (on ajoute un son tendance dans l'appli) ; cat : chaque cercle cassé fait miaou
-        style = os.environ.get("ESC_STYLE") or random.choice(["tune", "tune", "cat", "dog"])
+        # le côté goofy plaît : par défaut chaque cercle cassé fait le cri d'un animal (par-dessus une musique étouffée/nette)
+        style = os.environ.get("ESC_STYLE") or random.choice(["dog", "dog", "cat", "duck", "cow", "pig", "goat", "sheep", "frog"])
         tune = os.environ.get("TUNE") or random.choice(["elise", "ode", "mountain", "turkish", "entertainer", "jingle", "nachtmusik"])
         opts["inst"], opts["mel"] = random.choice(["marimba", "musicbox", "kalimba"]), tune  # pas de piano
         if style == "silent":
@@ -105,9 +108,10 @@ def pick_options(mode, state):
             opts["hook"] = "One ball. 1000 rings. Will it escape?"
         else:
             opts["fun"] = TUNES[tune]
-        if style in ("cat", "dog"):
+        CRIES = {"cat": "MEOW", "dog": "WOOF", "duck": "QUACK", "cow": "MOO", "pig": "OINK", "goat": "MEEH", "sheep": "BAA", "frog": "RIBBIT"}
+        if style in CRIES:
             opts["brk"] = style
-            cry = {"cat": "MEOW", "dog": "WOOF"}[style]
+            cry = CRIES[style]
             opts["fun"] = f"{TUNES[tune]}, and every broken ring goes {cry.lower()}"
             opts["hook"] = random.choice([f"Every ring it breaks goes {cry}", f"1000 rings. 1000 {cry.lower()}s",
                                           f"Turn your sound on. Every ring is a {style}"])
