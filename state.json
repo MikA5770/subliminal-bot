@@ -1,6 +1,5 @@
 {
   "history": [
-    "crusher",
     "bricks",
     "war",
     "trail",
@@ -29,6 +28,7 @@
     "fill",
     "escape",
     "flagwar",
+    "escape",
     "escape"
   ],
   "episodes": {
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 2,
+    "escape": 3,
     "flagwar": 1
   },
   "words": [],
