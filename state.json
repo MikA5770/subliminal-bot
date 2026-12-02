@@ -1,6 +1,5 @@
 {
   "history": [
-    "multiply",
     "crusher",
     "bricks",
     "war",
@@ -29,7 +28,8 @@
     "chompers",
     "fill",
     "escape",
-    "flagwar"
+    "flagwar",
+    "escape"
   ],
   "episodes": {
     "multiply": 2,
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 1,
+    "escape": 2,
     "flagwar": 1
   },
   "words": [],
