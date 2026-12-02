@@ -47,11 +47,17 @@ THEMES = ["night", "dusk", "ocean", "sunset", "mint", "rose", "sky"]
 SHAPES = json.loads((Path(__file__).parent / "shapes.json").read_text())
 
 
+# Désormais : uniquement les vidéos où la balle traverse les trous des cercles. Vider la liste pour revenir à la rotation.
+ONLY_MODES = ["escape"]
+
+
 def pick_mode(state, forced=None):
     if forced:
         return forced
     if state.get("next_mode"):  # format demandé pour le prochain épisode (une seule fois)
         return state.pop("next_mode")
+    if ONLY_MODES:  # formats imposés (ex. uniquement Escape)
+        return random.choice(ONLY_MODES)
     recent = state["history"][-3:]
     choices = [m for m in MODES if m not in recent and m not in DROPPED and m != "battle"]
     # format phare (le plus vu chez les meilleures chaînes) : une vidéo sur trois
