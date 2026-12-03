@@ -1,6 +1,5 @@
 {
   "history": [
-    "war",
     "trail",
     "flags",
     "crusher",
@@ -29,6 +28,7 @@
     "flagwar",
     "escape",
     "escape",
+    "escape",
     "escape"
   ],
   "episodes": {
@@ -52,9 +52,21 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 4,
+    "escape": 5,
     "flagwar": 1
   },
   "words": [],
-  "battle_day": "2026-11-18"
+  "battle_day": "2026-11-18",
+  "escape_recent": [
+    {
+      "n": 4015,
+      "brk": "horse",
+      "wall": "kiss",
+      "fin_s": "donkey",
+      "pal": 3,
+      "hook": "1 ball vs 4,015 rings. Sound on",
+      "tune": "jingle",
+      "theme": "dusk"
+    }
+  ]
 }
