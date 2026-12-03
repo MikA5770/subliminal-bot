@@ -1,6 +1,6 @@
 # Subliminal – robot de publication
 
-Deux fois par jour, ce robot crée une nouvelle vidéo « satisfaisante », puis la publie sur TikTok, Instagram (Reel) et YouTube (Short) via Buffer. Tout est gratuit.
+Cinq fois par jour, ce robot crée une nouvelle vidéo « satisfaisante », puis la publie sur TikTok, Instagram (Reel) et YouTube (Short) via Buffer. Tout est gratuit.
 
 ## Ce que fait chaque passage
 
@@ -55,3 +55,7 @@ Champs facultatifs : `hook`, `keyword`, `question`, `color` par combattant (coul
 
 ## Identifiant en fond de vidéo
 Dans `.github/workflows/publish.yml` : `HANDLE_TIKTOK`, `HANDLE_INSTAGRAM`, `HANDLE_YOUTUBE` (vide = pas d'identifiant).
+
+## Escape (format actuel)
+Chaque vidéo tire un nombre de cercles (1 000 à 10 000+), un bruit drôle à chaque cercle cassé (25 bruits : animaux, boing, klaxon, rot, bisou, hoquet…), un bruit de rebond, un bruit final, des couleurs et une mélodie, en évitant ceux des vidéos récentes (`escape_recent` dans `state.json`). Durée visée : 24 à 40 s. Les grosses séries s'affichent en direct (« +1 096 RINGS IN ONE SHOT »).
+Forcer un réglage pour un essai : `ESC_N=5000`, `ESC_STYLE=burp`, `TUNE=elise`.

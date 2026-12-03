@@ -165,11 +165,11 @@ MODES = {
         "hue": False, "min": 24, "max": 80,
     },
     "escape": {
-        "series": "Escape 1000", "keyword": "Ball breaks 800+ rings to escape, satisfying simulation",
+        "series": "Escape", "keyword": "Ball breaks 800+ rings to escape, satisfying simulation",
         "hooks": ["One ball. 1000 rings. Will it escape?", "Watch it smash 100 rings in one shot", "Turn your sound on and wait for it"],
         "question": "Did you think it would make it?",
         "tags": ["#satisfying", "#bouncingball", "#oddlysatisfying", "#simulation"],
-        "hue": False, "min": 34, "max": 75,
+        "hue": False, "min": 24, "max": 40,
     },
     "fill": {
         "series": "Fill", "keyword": "Multiplying balls fill a shape (wait for the mosaic wave!)",
@@ -375,7 +375,7 @@ BURST_KEYWORD = ("stamps", "twin", "blender", "hunters", "spinners", "chompers")
 # Pas de "like si…" (pénalisé comme engagement-bait) : on pousse le follow par la série
 # et le commentaire par une question à laquelle on a envie de répondre.
 CTA = {
-    "follow": ["Follow for Nº{next}", "Nº{next} tomorrow"],
+    "follow": ["Follow for Nº{next}", "Nº{next} is coming soon"],
     "comment": ["Suggest the next one below"],
 }
 # Question de fin qui colle à ce que la vidéo a demandé (« Did you guess right? » n'a pas de sens

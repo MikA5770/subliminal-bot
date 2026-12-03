@@ -14,6 +14,14 @@ PICK = {  # nom : [(fichier, longueur max s, début s)]
     "duck": [("duck/05", .30, 0)], "cat": [("cat/02", .55, 0)], "dog": [("dog/00", .38, 0)], "goat": [("goat/04", .60, 0)],
     "cow": [("cow/01", .80, 0)], "chicken": [("chicken/02", .45, 0)], "pig": [("pig/05", .45, 0)], "sheep": [("sheep/07", .60, 0)],
     "frog": [("frog/01", .45, 0)],
+    # bruits drôles (Escape)
+    "boing": [("boing/03", .55, 0)], "honk": [("honk/06", .45, 0)], "squeak": [("squeak/02", .38, 0)],
+    "burp": [("burp/03", .65, 0)], "kazoo": [("kazoo/01", .60, 0)], "giggle": [("giggle/02", .60, 0)],
+    "bonk": [("bonk/01", .45, 0)], "kiss": [("kiss/01", .25, 0)], "hiccup": [("hiccup/02", .50, 0)],
+    "turkey": [("turkey/04", .65, 0)], "monkey": [("monkey/02", .65, 0)], "seagull": [("seagull/00", .40, 0)],
+    "donkey": [("donkey/00", 1.0, 0)], "horse": [("horse/00", 1.0, 0)], "slide": [("slide/00", .80, 0)],
+    "sneeze": [("sneeze/04", .95, 0)], "rooster": [("rooster/00", 1.4, 0)],
+    "airhorn": [("airhorn/01", 2.4, 0)], "cheer": [("cheer/00", 2.3, 0)],
     "piano": [("piano/00", .44, s) for s in (0.01, .46, .93, 1.39, 1.85, 2.30, 2.77, 3.26, 3.70, 4.15, 4.62, 5.08)],
 }
 out, used = {}, []

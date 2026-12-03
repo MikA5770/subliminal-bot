@@ -69,6 +69,58 @@ def pick_mode(state, forced=None):
     return random.choice(pool)
 
 
+# ---------- Escape : chaque vidéo différente des précédentes ----------
+# Bruit joué à chaque cercle cassé : (texte à l'écran, écart mini entre deux bruits en s)
+ESC_SOUNDS = {"duck": ("QUACK", .05), "cat": ("MEOW", .08), "dog": ("WOOF", .06), "goat": ("MEEEH", .1), "cow": ("MOO", .12),
+              "chicken": ("BAWK", .07), "pig": ("OINK", .07), "sheep": ("BAA", .1), "frog": ("RIBBIT", .07),
+              "boing": ("BOING", .06), "honk": ("HONK", .06), "squeak": ("SQUEAK", .045), "burp": ("BURP", .1),
+              "kazoo": ("KAZOO", .08), "giggle": ("GIGGLE", .1), "bonk": ("BONK", .06), "kiss": ("MWAH", .045),
+              "hiccup": ("HIC", .07), "turkey": ("GOBBLE", .1), "monkey": ("OOH-AAH", .1), "seagull": ("SEAGULL", .07),
+              "donkey": ("HEE-HAW", .18), "horse": ("NEIGH", .18), "slide": ("WHEEE", .14), "sneeze": ("ACHOO", .18)}
+ESC_WALLS = ["knock", "boing", "squeak", "bonk", "kiss", "hiccup", "plop"]
+ESC_FINALS = ["", "airhorn", "cheer", "rooster", "donkey", "kazoo", "giggle"]
+# nombre de cercles (gros chiffres) et réglages qui gardent la vidéo entre ~25 et 40 s
+ESC_COUNTS = [1000, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000]
+
+
+def esc_tuning(n):
+    """Autoroutes plus longues et bille plus rapide quand il y a plus de cercles : durée à peu près constante."""
+    return {"hm": round(max(1.0, n / 625 - .6), 2), "sm": round(max(.4, .6 - (n - 1000) / 45000), 2), "boost": round(.12 + .28 * n / 1000, 2)}
+
+
+def escape_options(opts, state):
+    recent = state.get("escape_recent", [])
+    used = lambda k, last: {r.get(k) for r in recent[-last:]}
+    fresh = lambda pool, k, last: [x for x in pool if x not in used(k, last)] or list(pool)
+    sound = os.environ.get("ESC_STYLE") or random.choice(fresh(list(ESC_SOUNDS), "brk", 15))
+    if sound not in ESC_SOUNDS:
+        sound = random.choice(list(ESC_SOUNDS))
+    cry, gap = ESC_SOUNDS[sound]
+    n = int(os.environ["ESC_N"]) if os.environ.get("ESC_N") else random.choice(fresh(ESC_COUNTS, "n", 4))
+    n += random.randrange(0, 1000) if n >= 5000 and random.random() < .5 else (random.randrange(1, 99) if random.random() < .5 else 0)
+    opts.update(esc_tuning(n))
+    opts.update({"n": n, "brk": sound, "bgap": gap, "climb": random.random() < .6,
+                 "wall": random.choice([w for w in fresh(ESC_WALLS, "wall", 3) if w != sound]),
+                 "fin_s": random.choice(fresh(ESC_FINALS, "fin_s", 2)),
+                 "pal": random.choice(fresh(range(5), "pal", 2)), "speed": random.choice([1900, 2000, 2100, 2200])})
+    if opts["wall"] == "knock":
+        opts.pop("wall")
+    tune = os.environ.get("TUNE") or random.choice(fresh(["elise", "ode", "mountain", "turkish", "entertainer", "jingle", "nachtmusik",
+                                                          "canon", "merry", "birthday", "twinkle"], "tune", 5))
+    opts["inst"], opts["mel"] = random.choice(["marimba", "musicbox", "kalimba"]), tune
+    if random.random() < .2:  # de temps en temps : rien que les bruits, sans musique
+        opts["bgm"] = 0
+    N = f"{n:,}"
+    hooks = [f"{N} rings. {N} {cry}S", f"Every ring it breaks goes {cry}. There are {N}", f"1 ball vs {N} rings. Sound on",
+             f"{N} rings in under 40 seconds?", f"Can 1 ball break {N} rings?", f"Sound on. {N} rings. 1 {cry} each",
+             f"POV: {N} rings and every one goes {cry}", f"{N} {cry}S in 30 seconds"]
+    opts["hook"] = random.choice([h for h in hooks if h not in used("hook", 12)] or hooks)
+    opts["fun"] = f"{N} rings, and every broken ring goes {cry.lower()}"
+    if opts.get("bgm") != 0:
+        opts["fun"] += f" (over {TUNES.get(tune, tune)})"
+    opts["_sig"] = {k: opts.get(k) for k in ("n", "brk", "wall", "fin_s", "pal", "hook")} | {"tune": tune, "theme": opts.get("theme")}
+
+
 def pick_options(mode, state):
     m = MODES[mode]
     opts = {"hook": random.choice(m["hooks"]), "inst": random.choice(INSTRUMENTS)}
@@ -104,38 +156,13 @@ def pick_options(mode, state):
                                           f"Every bounce is a {ANIMALS[animal]}. Guess the song",
                                           f"Turn your sound on. Every hit is a {ANIMALS[animal]}"])
     if mode == "escape":
-        # ESC_STYLE=silent : pas de mélodie (on ajoute un son tendance dans l'appli) ; cat : chaque cercle cassé fait miaou
-        # le côté goofy plaît : par défaut chaque cercle cassé fait le cri d'un animal (par-dessus une musique étouffée/nette)
-        style = os.environ.get("ESC_STYLE") or random.choice(["dog", "dog", "cat", "duck", "cow", "pig", "goat", "sheep", "frog"])
-        tune = os.environ.get("TUNE") or random.choice(["elise", "ode", "mountain", "turkish", "entertainer", "jingle", "nachtmusik"])
-        opts["inst"], opts["mel"] = random.choice(["marimba", "musicbox", "kalimba"]), tune  # pas de piano
-        if style == "happy":
-            # Calé sur le refrain de « Happy » (160 BPM, une phrase toutes les 6 s) : la vidéo démarre à 0:19 de la chanson,
-            # chaque « Because I'm happy » (0:25, 0:31, 0:37) déclenche une grosse traversée, et à 0:43 c'est l'évasion finale.
-            # La chanson n'est PAS intégrée : on l'ajoute dans CapCut / TikTok, en étouffant les passages dans le nid.
-            opts["bgm"] = 0
-            opts["n"] = random.randint(480, 600)
-            opts["win"] = [[5.65, 7.8], [11.65, 13.8], [17.65, 19.8]]
-            opts["fin"] = 23.65
-            opts["hook"] = random.choice(["Turn your sound on. Wait for it...", "One ball. Wait for the chorus", "Sound on. Watch it escape"])
-        elif style == "silent":
-            opts["bgm"] = 0
-            opts["hook"] = "One ball. 1000 rings. Will it escape?"
-        else:
-            opts["fun"] = TUNES[tune]
-        CRIES = {"cat": "MEOW", "dog": "WOOF", "duck": "QUACK", "cow": "MOO", "pig": "OINK", "goat": "MEEH", "sheep": "BAA", "frog": "RIBBIT"}
-        if style in CRIES:
-            opts["brk"] = style
-            cry = CRIES[style]
-            opts["fun"] = f"{TUNES[tune]}, and every broken ring goes {cry.lower()}"
-            opts["hook"] = random.choice([f"Every ring it breaks goes {cry}", f"1000 rings. 1000 {cry.lower()}s",
-                                          f"Turn your sound on. Every ring is a {style}"])
+        escape_options(opts, state)
     if mode in ("piano", "pendulum"):
         opts["mel"] = random.choice([x for x in MELODIES if x != "run"])
     elif mode == "glass":
         opts["inst"] = random.choice(["glass", "musicbox", "kalimba"])
         opts["mel"] = random.choice([x for x in MELODIES if x not in ("run", "canon")])
-    else:
+    elif mode != "escape":
         opts["mel"] = random.choice(MELODIES)
     if mode == "reveal":
         fresh = [w for w in SECRET_WORDS if w not in state["words"][-20:]]
@@ -411,6 +438,10 @@ def main():
     if mode in ("flagwar", "clubwar"):
         kind = {"gap": "last one inside the circle wins", "sumo": "sumo battle, the ring shrinks", "hp": "every hit hurts"}[opts["kind"]]
         override = {"keyword": f"{'Football clubs' if mode == 'clubwar' else 'Country flags'} battle, {kind}"}
+    if mode == "escape":
+        override = {"keyword": random.choice([f"1 ball breaks {opts['n']:,} rings to escape",
+                                              f"{opts['n']:,} rings vs 1 ball, satisfying escape simulation",
+                                              f"Can 1 ball escape {opts['n']:,} rings? Sound on"])}
     if opts.get("fun"):
         override = dict(override or {})
         override["note"] = f"🎵 {opts.pop('fun')}"
@@ -434,7 +465,12 @@ def main():
         page.evaluate("()=>window.__assetsReady")
         page.evaluate("document.fonts.load('300 40px \"Montserrat\"')")
         page.wait_for_function("document.fonts.check('300 40px \"Montserrat\"')", timeout=20000)
+        sig = opts.pop("_sig", None)
         seed, info = find_seed(page, mode, opts, tries=8 if mode == "overflow" else 40)
+        if mode == "escape" and info.get("maxrun", 0) >= 150 and random.random() < .4:
+            # le chiffre le plus fou de la partie en accroche
+            opts["hook"] = random.choice([f"Wait for +{info['maxrun']:,} in ONE shot", f"It breaks {info['maxrun']:,} rings at once. Wait for it"])
+            sig["hook"] = opts["hook"]
         hue = random.choice([0, 40, 80, 140, 200, 260]) if MODES[mode]["hue"] else 0
         stamp = time.strftime("%Y%m%d-%H%M")
         mp4 = out / f"subliminal_{stamp}_{mode}_{ep}.mp4"
@@ -496,6 +532,8 @@ def main():
             state["battle_day"] = time.strftime("%Y-%m-%d")
         state["history"] = (state["history"] + [mode])[-30:]
         state["episodes"][mode] = ep
+        if mode == "escape" and sig:
+            state["escape_recent"] = (state.get("escape_recent", []) + [sig])[-40:]
         if mode == "reveal":
             state["words"] = (state["words"] + [opts["secret"]])[-40:]
         STATE.write_text(json.dumps(state, indent=2))
