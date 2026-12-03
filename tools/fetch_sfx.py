@@ -21,6 +21,27 @@ QUERIES = {
     "pig": ["pig oink", "pig grunt"],
     "sheep": ["sheep baa"],
     "frog": ["frog croak"],
+    # bruits drôles (Escape : un bruit différent d'une vidéo à l'autre)
+    "boing": ["boing", "cartoon boing", "spring boing"],
+    "honk": ["clown horn", "bike horn honk", "goose honk"],
+    "fart": ["fart", "whoopee cushion"],
+    "squeak": ["squeaky toy", "dog toy squeak", "rubber squeak"],
+    "burp": ["burp"],
+    "slide": ["slide whistle"],
+    "kazoo": ["kazoo"],
+    "giggle": ["baby laugh", "giggle", "kid laugh"],
+    "bonk": ["bonk", "cartoon hit", "frying pan hit"],
+    "kiss": ["kiss smack", "kiss"],
+    "hiccup": ["hiccup"],
+    "sneeze": ["sneeze"],
+    "donkey": ["donkey hee haw", "donkey bray"],
+    "seagull": ["seagull"],
+    "monkey": ["monkey chatter", "monkey"],
+    "airhorn": ["air horn"],
+    "cheer": ["kids yay", "crowd cheer", "applause cheer"],
+    "turkey": ["turkey gobble"],
+    "horse": ["horse neigh"],
+    "rooster": ["rooster crow"],
 }
 ONLY = [c for c in os.environ.get("ONLY", "").split(",") if c]
 if ONLY:
