@@ -5,8 +5,11 @@ on:
   workflow_dispatch:
     inputs:
       fichier:
-        description: "Fichier ou dossier dans a_publier/ (ex. ma_video.mp4, ou chompers_1 pour une vidéo du bot)"
+        description: "Fichier ou dossier dans a_publier/ (ex. ma_video.mp4, ou chompers_1 pour une vidéo du bot) — ou « run:<numéro> » pour renvoyer la vidéo d'une exécution de « Créer une vidéo » (7 jours max)"
         required: true
+      reseaux:
+        description: "Réseaux (vide = les 3, sinon ex. tiktok ou tiktok,youtube)"
+        default: ""
       envoi:
         description: "brouillon = à valider dans Buffer · publier = en ligne tout de suite · programmer = à l'heure ci-dessous"
         type: choice
@@ -24,6 +27,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: publish
@@ -36,6 +40,22 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Numéro de l'exécution à renvoyer
+        id: src
+        if: startsWith(inputs.fichier, 'run:')
+        env:
+          FICHIER: ${{ inputs.fichier }}
+        run: echo "id=${FICHIER#run:}" >> "$GITHUB_OUTPUT"
+
+      - name: Récupérer la vidéo d'une exécution précédente
+        if: startsWith(inputs.fichier, 'run:')
+        uses: actions/download-artifact@v5
+        with:
+          name: video
+          path: out/
+          run-id: ${{ steps.src.outputs.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Préparer la publication
         env:
           FICHIER: ${{ inputs.fichier }}
@@ -45,7 +65,8 @@ jobs:
           LEGENDE: ${{ inputs.legende }}
         run: |
           mkdir -p out
-          if [ -d "a_publier/$FICHIER" ]; then cp a_publier/$FICHIER/* out/; else
+          if [[ "$FICHIER" == run:* ]]; then test -f out/post.json || { echo "Vidéo de l'exécution introuvable"; exit 1; }
+          elif [ -d "a_publier/$FICHIER" ]; then cp a_publier/$FICHIER/* out/; else
             test -f "a_publier/$FICHIER" || { echo "a_publier/$FICHIER introuvable"; exit 1; }
             cp "a_publier/$FICHIER" "out/perso_$FICHIER"
             python -c "import json,os;json.dump({'file':'perso_'+os.environ['FICHIER'],'title':os.environ['TITRE'],'caption':os.environ['LEGENDE'].replace(chr(92)+'n',chr(10))},open('out/post.json','w'),ensure_ascii=False)"
@@ -87,4 +108,5 @@ jobs:
       - name: Envoyer à Buffer
         env:
           BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          RESEAUX: ${{ inputs.reseaux }}
         run: python bot/publish.py

@@ -108,7 +108,11 @@ def main():
         s = str(c["service"]).lower()
         if s in SERVICES and s not in targets:
             targets[s] = c
-    missing = [s for s in SERVICES if s not in targets]
+    # RESEAUX=tiktok (ou tiktok,youtube...) : n'envoyer qu'à certains réseaux
+    only = [r.strip().lower() for r in os.environ.get("RESEAUX", "").split(",") if r.strip()]
+    if only:
+        targets = {s: c for s, c in targets.items() if s in only}
+    missing = [s for s in (only or SERVICES) if s not in targets]
     if missing:
         print("Réseaux non connectés dans Buffer :", ", ".join(missing))
 
