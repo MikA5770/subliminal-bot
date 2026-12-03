@@ -1,6 +1,5 @@
 {
   "history": [
-    "trail",
     "flags",
     "crusher",
     "split",
@@ -29,6 +28,7 @@
     "escape",
     "escape",
     "escape",
+    "escape",
     "escape"
   ],
   "episodes": {
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 5,
+    "escape": 6,
     "flagwar": 1
   },
   "words": [],
@@ -67,6 +67,16 @@
       "hook": "1 ball vs 4,015 rings. Sound on",
       "tune": "jingle",
       "theme": "dusk"
+    },
+    {
+      "n": 3000,
+      "brk": "bonk",
+      "wall": "hiccup",
+      "fin_s": "",
+      "pal": 4,
+      "hook": "It breaks 497 rings at once. Wait for it",
+      "tune": "merry",
+      "theme": "sunset"
     }
   ]
 }
