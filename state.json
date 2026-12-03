@@ -1,6 +1,5 @@
 {
   "history": [
-    "bricks",
     "war",
     "trail",
     "flags",
@@ -29,6 +28,7 @@
     "escape",
     "flagwar",
     "escape",
+    "escape",
     "escape"
   ],
   "episodes": {
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 3,
+    "escape": 4,
     "flagwar": 1
   },
   "words": [],
