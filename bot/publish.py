@@ -68,9 +68,9 @@ def build_input(service, channel_id, post, url, due):
     return {
         "text": text,
         "channelId": channel_id,
-        # TikTok : notification sur le téléphone (app Buffer) -> tu finis dans TikTok avec un son tendance et l'envoi HD.
-        # Mettre TIKTOK_AUTO=1 pour revenir à la publication automatique.
-        "schedulingType": "notification" if service == "tiktok" and os.environ.get("TIKTOK_AUTO") != "1" else "automatic",
+        # TikTok : publication automatique par Buffer (plus de notification à finir à la main sur le téléphone).
+        # Mettre TIKTOK_AUTO=0 pour revenir au mode notification (son tendance ajouté dans TikTok).
+        "schedulingType": "notification" if service == "tiktok" and os.environ.get("TIKTOK_AUTO") == "0" else "automatic",
         "mode": "shareNow",
         "assets": [{"video": {"url": url, "metadata": {"thumbnailOffset": 1500}}}],
         "metadata": meta,
