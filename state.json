@@ -1,6 +1,5 @@
 {
   "history": [
-    "trail",
     "glass",
     "press",
     "grow",
@@ -22,6 +21,7 @@
     "fill",
     "escape",
     "flagwar",
+    "escape",
     "escape",
     "escape",
     "escape",
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 9,
+    "escape": 10,
     "flagwar": 1
   },
   "words": [],
@@ -107,6 +107,16 @@
       "hook": "1,500 rings in under 40 seconds?",
       "tune": "mountain",
       "theme": "rose"
+    },
+    {
+      "n": 10311,
+      "brk": "monkey",
+      "wall": "hiccup",
+      "fin_s": "",
+      "pal": 0,
+      "hook": "It breaks 2,204 rings at once. Wait for it",
+      "tune": "ode",
+      "theme": "sunset"
     }
   ]
 }
