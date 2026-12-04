@@ -1,6 +1,5 @@
 {
   "history": [
-    "split",
     "trail",
     "glass",
     "press",
@@ -23,6 +22,7 @@
     "fill",
     "escape",
     "flagwar",
+    "escape",
     "escape",
     "escape",
     "escape",
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 8,
+    "escape": 9,
     "flagwar": 1
   },
   "words": [],
@@ -97,6 +97,16 @@
       "hook": "Wait for +1,594 in ONE shot",
       "tune": "elise",
       "theme": "night"
+    },
+    {
+      "n": 1500,
+      "brk": "kiss",
+      "wall": null,
+      "fin_s": "rooster",
+      "pal": 4,
+      "hook": "1,500 rings in under 40 seconds?",
+      "tune": "mountain",
+      "theme": "rose"
     }
   ]
 }
