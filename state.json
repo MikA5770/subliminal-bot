@@ -1,6 +1,5 @@
 {
   "history": [
-    "crusher",
     "split",
     "trail",
     "glass",
@@ -29,6 +28,7 @@
     "escape",
     "escape",
     "escape",
+    "escape",
     "escape"
   ],
   "episodes": {
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 7,
+    "escape": 8,
     "flagwar": 1
   },
   "words": [],
@@ -87,6 +87,16 @@
       "hook": "Wait for +2,273 in ONE shot",
       "tune": "turkish",
       "theme": "sunset"
+    },
+    {
+      "n": 5000,
+      "brk": "turkey",
+      "wall": "plop",
+      "fin_s": "giggle",
+      "pal": 3,
+      "hook": "Wait for +1,594 in ONE shot",
+      "tune": "elise",
+      "theme": "night"
     }
   ]
 }
