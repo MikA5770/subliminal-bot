@@ -1,6 +1,5 @@
 {
   "history": [
-    "flags",
     "crusher",
     "split",
     "trail",
@@ -29,6 +28,7 @@
     "escape",
     "escape",
     "escape",
+    "escape",
     "escape"
   ],
   "episodes": {
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 6,
+    "escape": 7,
     "flagwar": 1
   },
   "words": [],
@@ -76,6 +76,16 @@
       "pal": 4,
       "hook": "It breaks 497 rings at once. Wait for it",
       "tune": "merry",
+      "theme": "sunset"
+    },
+    {
+      "n": 7500,
+      "brk": "burp",
+      "wall": "bonk",
+      "fin_s": "kazoo",
+      "pal": 2,
+      "hook": "Wait for +2,273 in ONE shot",
+      "tune": "turkish",
       "theme": "sunset"
     }
   ]
