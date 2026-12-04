@@ -1,6 +1,5 @@
 {
   "history": [
-    "glass",
     "press",
     "grow",
     "portal",
@@ -21,6 +20,7 @@
     "fill",
     "escape",
     "flagwar",
+    "escape",
     "escape",
     "escape",
     "escape",
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 10,
+    "escape": 11,
     "flagwar": 1
   },
   "words": [],
@@ -116,6 +116,16 @@
       "pal": 0,
       "hook": "It breaks 2,204 rings at once. Wait for it",
       "tune": "ode",
+      "theme": "sunset"
+    },
+    {
+      "n": 1000,
+      "brk": "honk",
+      "wall": "boing",
+      "fin_s": "kazoo",
+      "pal": 1,
+      "hook": "Every ring it breaks goes HONK. There are 1,000",
+      "tune": "entertainer",
       "theme": "sunset"
     }
   ]
