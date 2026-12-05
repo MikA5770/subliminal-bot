@@ -171,6 +171,13 @@ MODES = {
         "tags": ["#satisfying", "#bouncingball", "#oddlysatisfying", "#simulation"],
         "hue": False, "min": 24, "max": 40,
     },
+    "tinyhole": {
+        "series": "Tiny hole", "keyword": "One ball, one tiny hole, 1000 rings: wait for it",
+        "hooks": ["1 tiny hole. Wait for it...", "The hole is barely bigger than the ball. Wait for it", "Wait for it... then 1000 rings at once"],
+        "question": "How long did you wait? 👀",
+        "tags": ["#satisfying", "#waitforit", "#oddlysatisfying", "#simulation"],
+        "hue": False, "min": 15, "max": 30,
+    },
     "fill": {
         "series": "Fill", "keyword": "Multiplying balls fill a shape (wait for the mosaic wave!)",
         "hooks": ["1 bounce = 2 balls. Wait for 100%"],
@@ -234,6 +241,8 @@ def interesting(mode, info):
     """Renvoie un score (plus haut = meilleur) d'une partie simulée, ou None si elle est à rejeter."""
     m = MODES[mode]
     d = info["dur"]
+    if mode == "tinyhole":  # le passage doit arriver après 10-15 s de suspense
+        return 10 - abs(info.get("te", 0) - 12.5) if info["state"] == "win" and 10 <= info.get("te", 0) <= 15 else None
     if info.get("sync"):  # calé sur un refrain : l'évasion doit tomber à la fin du refrain (~29,5 s)
         tw = info.get("tw") or 0
         if info["state"] != "win" or not 27.8 <= tw <= 30.6:
@@ -313,6 +322,7 @@ MODE_TAGS = {
     "split": ["#physics", "#breaking", "#guessthenumber", "#simulation", "#fractal"],
     "overflow": ["#ballmultiply", "#exponential", "#1ball", "#chaos", "#guessthenumber"],
     "escape": ["#rings", "#bouncingball", "#escape", "#physics", "#asmr"],
+    "tinyhole": ["#waitforit", "#rings", "#escape", "#physics", "#asmr"],
     "fill": ["#mosaic", "#asmr", "#duplication", "#physics", "#brainrelax"],
     "flagwar": ["#countries", "#worldcup", "#flags", "#battle", "#simulation"],
     "clubwar": ["#football", "#ucl", "#soccer", "#battle", "#simulation"],
