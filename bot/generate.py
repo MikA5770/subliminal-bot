@@ -157,6 +157,12 @@ def pick_options(mode, state):
                                           f"Turn your sound on. Every hit is a {ANIMALS[animal]}"])
     if mode == "escape":
         escape_options(opts, state)
+    if mode in ("escape", "tinyhole"):
+        um = pick_user_music(state)
+        if um:
+            opts.update(um)
+            opts["bgm"] = 0  # pas de mélodie interne par-dessus
+            opts["fun"] = f"music: {Path(um['music']).stem}"
     if mode == "tinyhole":  # un air différent à chaque vidéo (pas de répétition sur les 25 dernières)
         recent = state.setdefault("tunes_recent", [])
         tune = os.environ.get("TUNE") or random.choice([t for t in TUNES if t not in recent[-25:]] or list(TUNES))
@@ -364,6 +370,50 @@ def find_seed(page, mode, opts, tries=40):
     return best
 
 
+MUSIC_DIR = ROOT / "musiques"
+MUSIC_EXT = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac"}
+
+
+def pick_user_music(state):
+    """Un morceau du dossier musiques/ (pas le même que les dernières fois). Début du passage à utiliser :
+    musiques/debuts.json -> {"mon_morceau.mp3": 45.5}. MUSIC=off pour ne pas en mettre, MUSIC=fichier pour en imposer un."""
+    env = os.environ.get("MUSIC", "")
+    if env == "off" or not MUSIC_DIR.is_dir():
+        return None
+    files = sorted(f.name for f in MUSIC_DIR.iterdir() if f.suffix.lower() in MUSIC_EXT)
+    if not files:
+        return None
+    recent = state.setdefault("music_recent", [])
+    name = env if env in files else random.choice([f for f in files if f not in recent[-max(1, len(files) // 2):]] or files)
+    recent.append(name); del recent[:-30]
+    starts = json.loads((MUSIC_DIR / "debuts.json").read_text()) if (MUSIC_DIR / "debuts.json").exists() else {}
+    return {"music": str(MUSIC_DIR / name), "music_start": float(starts.get(name, 0))}
+
+
+def mix_user_music(wav, music, start, marks, dur):
+    """Envelope nette/étouffée à partir des repères de la simulation, puis mélange avec les bruitages."""
+    opens, cur = [], None
+    for t, v in marks:
+        if v and cur is None:
+            cur = t
+        elif not v and cur is not None:
+            opens.append((cur, t)); cur = None
+    if cur is not None:
+        opens.append((cur, dur))
+    # montée quasi instantanée (20 ms), retombée douce (150 ms)
+    env = "+".join(f"clip((t-{a:.3f})/0.02,0,1)*clip(({b:.3f}-t)/0.15,0,1)" for a, b in opens) or "0"
+    E = f"min(1,{env})"
+    tmp = wav.with_suffix(".mix.wav")
+    filt = (f"[1:a]atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=stereo,asplit[c][m];"
+            f"[m]lowpass=f=380,lowpass=f=380,volume=0.55,volume='1-{E}':eval=frame[mm];"
+            f"[c]volume=1.25,volume='{E}':eval=frame[cc];"
+            f"[0:a]volume=0.75[fx];[fx][mm][cc]amix=inputs=3:normalize=0:duration=first,"
+            f"afade=t=out:st={max(0, dur - .8):.3f}:d=0.8,alimiter=limit=0.89")
+    subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-i", str(wav), "-ss", f"{start}", "-i", str(music),
+                    "-filter_complex", filt, "-ac", "2", "-ar", "44100", str(tmp)], check=True)
+    tmp.replace(wav)
+
+
 def render(page, mode, seed, opts, out_mp4, hue_shift):
     page.evaluate("([m,s,o])=>__exp.start(m,s,o)", [mode, seed, opts])
     tmp_v = out_mp4.with_suffix(".v.mp4")
@@ -384,6 +434,8 @@ def render(page, mode, seed, opts, out_mp4, hue_shift):
     dur = n / FPS
     wav = out_mp4.with_suffix(".wav")
     wav.write_bytes(base64.b64decode(page.evaluate(f"__exp.audio({dur})")))
+    if opts.get("music"):  # musique perso : étouffée dans le nid, nette et plus forte quand la bille passe dans les trous
+        mix_user_music(wav, opts["music"], opts.get("music_start", 0), page.evaluate("__exp.mix()"), dur)
     subprocess.run([FFMPEG, "-loglevel", "error", "-y", "-i", str(tmp_v), "-i", str(wav), "-c:v", "copy",
                     "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out_mp4)], check=True)
     tmp_v.unlink()

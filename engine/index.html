@@ -1517,7 +1517,7 @@ sims.tinyhole={name:'30 · Tiny hole',hook:'1 tiny hole. Wait for it...',inst:'g
       if(sc<bs){bs=sc;best=[vx*sp,vy*sp];}}
     if(best){b.vx=best[0];b.vy=best[1];}},
   burstAt(x,y,n,hue,sp){for(let i=0;i<n;i++){const a=rnd(0,TAU),v=rnd(80,sp);this.sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,h:hue});}},
-  step(dt0){const dt=dt0*this.ts;this.t+=dt;this.rot+=this.sp*dt;this.flash=Math.max(0,this.flash-dt0*2.5);
+  step(dt0){if(!this.m0){this.m0=1;snd('m',0,0);}const dt=dt0*this.ts;this.t+=dt;this.rot+=this.sp*dt;this.flash=Math.max(0,this.flash-dt0*2.5);
     for(const p of this.sparks){p.x+=p.vx*dt0;p.y+=p.vy*dt0;p.vx*=.97;p.vy*=.97;p.l-=dt0*1.4;}this.sparks=this.sparks.filter(p=>p.l>0);
     this.fades=this.fades.filter(f=>this.t-f.t<.35);
     const b=this.b;
@@ -1529,13 +1529,13 @@ sims.tinyhole={name:'30 · Tiny hole',hook:'1 tiny hole. Wait for it...',inst:'g
       for(let q=0;q<sub;q++){b.x+=b.vx*h;b.y+=b.vy*h;const d=Math.hypot(b.x,b.y);
         if(d>=Rw){const a=Math.atan2(b.y,b.x),df=Math.abs(this.ad(a-this.ang(0,this.t)));
           if(df<this.g0/2-.035){// elle passe !
-            this.state='run';this.te=this.t;this.ts=.22;this.flash=1;this.a0=a;this.d0=d;this.w=(OPT('spin')||2.6)*(this.sp>0?1:-1);// en traversant, elle tourne autour du centre (spirale)
+            this.state='run';this.te=this.t;this.ts=.22;this.flash=1;this.a0=a;this.d0=d;snd('m',1,0);this.w=(OPT('spin')||2.6)*(this.sp>0?1:-1);// en traversant, elle tourne autour du centre (spirale)
             snd('sd',1,0);snd('sh',.8,0);
             this.tj=[0];for(let j=1;j<this.N;j++)this.tj.push(Math.max(.05,Math.log(this.rad(j)/d)/this.c));
             this.burstAt(b.x*this.s+CX,b.y*this.s+CY,40,this.h0,700);break;}
           const nx=b.x/d,ny=b.y/d,dot=b.vx*nx+b.vy*ny;if(dot>0){b.vx-=2*dot*nx;b.vy-=2*dot*ny;}b.x=nx*Rw;b.y=ny*Rw;this.steer();
           const close=df<this.g0/2+.12;this.nb++;
-          snd('n',close?.95:.6,.02);
+          if(OPT('bgm')!==0)snd('n',close?.95:.6,.02);
           if(close){snd('w',.35,.1);this.burstAt(b.x*this.s+CX,b.y*this.s+CY,10,this.h0,300);}}}}
     if(this.state==='run'){
       this.ts=Math.min(1,this.ts+dt0*1.6);
@@ -1775,6 +1775,8 @@ window.__exp={
   frame(fps){const dt=1/fps,k=Math.max(1,Math.round(dt*240));for(let i=0;i<k;i++)tick(dt/k);updParts(dt);render();
     if(!loopImg||(teaserAt&&!teaserDone&&simT>=teaserAt)){if(loopImg&&teaserAt)teaserDone=true;loopImg=document.createElement('canvas');loopImg.width=W;loopImg.height=H;loopImg.getContext('2d').drawImage(cv,0,0);}
     return{img:cv.toDataURL('image/jpeg',.9),done:finished,t:simT};},
+  // moments où la musique doit être nette (1) ou étouffée (0), pour y caler une musique perso
+  mix(lead=1/60){return events.filter(e=>e.k==='m').map(e=>[+Math.max(0,e.t-lead).toFixed(3),e.v]);},
   stats(mode,s,maxT,o={}){this.start(mode,s,o);while(!finished&&simT<maxT){tick(1/240);}const r=cur.info();r.dur=+simT.toFixed(1);r.notes=events.length;return r;},
   // lead : l'image n°k montre l'état à la fin de son intervalle (k+1)/fps mais s'affiche à k/fps ;
   // on avance les sons d'une demi-image pour que chaque note tombe pile sur l'impact visible
