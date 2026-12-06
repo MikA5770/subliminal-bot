@@ -1505,7 +1505,7 @@ sims.tinyhole={name:'30 · Tiny hole',hook:'1 tiny hole. Wait for it...',inst:'g
   // angle du trou du cercle j à l'instant t ; après le passage, chaque cercle tourne pour aligner son trou sur la trajectoire
   // de la bille pile au moment où elle l'atteint (effet « cadenas qui s'ouvre »)
   ang(j,t){const base=this.gaps[j]+this.sps[j]*t;if(this.state==='nest'||!j||!this.tj)return base;const u=clamp((t-this.te)/this.tj[j],0,1),e=u*u*(3-2*u);
-    return base+e*this.ad(this.a0-base);},
+    return base+e*this.ad(this.a0+this.w*this.tj[j]-base);},
   ad(a){return Math.atan2(Math.sin(a),Math.cos(a));},
   steer(){const b=this.b,R=Math.hypot(b.x,b.y),sp=Math.hypot(b.vx,b.vy),nx=b.x/R,ny=b.y/R;let best=null,bs=1e9;const want=this.t>=this.T0,edge=this.g0/2,near=rand()<.4,tq0=rnd(-.35,.35);
     for(let tq=-.9;tq<=.9001;tq+=.006){const c=Math.cos(tq),sn=Math.sin(tq),vx=(b.vx*c-b.vy*sn)/sp,vy=(b.vx*sn+b.vy*c)/sp;if(vx*nx+vy*ny>-.3)continue;
@@ -1527,7 +1527,8 @@ sims.tinyhole={name:'30 · Tiny hole',hook:'1 tiny hole. Wait for it...',inst:'g
       for(let q=0;q<sub;q++){b.x+=b.vx*h;b.y+=b.vy*h;const d=Math.hypot(b.x,b.y);
         if(d>=Rw){const a=Math.atan2(b.y,b.x),df=Math.abs(this.ad(a-this.ang(0,this.t)));
           if(df<this.g0/2-.035){// elle passe !
-            this.state='run';this.te=this.t;this.ts=.22;this.flash=1;this.a0=a;this.d0=d;snd('sd',1,0);snd('sh',.8,0);
+            this.state='run';this.te=this.t;this.ts=.22;this.flash=1;this.a0=a;this.d0=d;this.w=(OPT('spin')||2.6)*(this.sp>0?1:-1);// en traversant, elle tourne autour du centre (spirale)
+            snd('sd',1,0);snd('sh',.8,0);
             this.tj=[0];for(let j=1;j<this.N;j++)this.tj.push(Math.max(.05,Math.log(this.rad(j)/d)/this.c));
             this.burstAt(b.x*this.s+CX,b.y*this.s+CY,40,this.h0,700);break;}
           const nx=b.x/d,ny=b.y/d,dot=b.vx*nx+b.vy*ny;if(dot>0){b.vx-=2*dot*nx;b.vy-=2*dot*ny;}b.x=nx*Rw;b.y=ny*Rw;this.steer();
@@ -1536,15 +1537,15 @@ sims.tinyhole={name:'30 · Tiny hole',hook:'1 tiny hole. Wait for it...',inst:'g
           if(close){snd('w',.35,.1);this.burstAt(b.x*this.s+CX,b.y*this.s+CY,10,this.h0,300);}}}}
     if(this.state==='run'){
       this.ts=Math.min(1,this.ts+dt0*1.6);
-      const d=Math.hypot(b.x,b.y),nd=d*Math.exp(this.c*dt);b.x=Math.cos(this.a0)*nd;b.y=Math.sin(this.a0)*nd;
+      const d=Math.hypot(b.x,b.y),nd=d*Math.exp(this.c*dt),aa=this.a0+this.w*(this.t-this.te);b.x=Math.cos(aa)*nd;b.y=Math.sin(aa)*nd;
       while(this.k<this.N&&nd>=this.rad(this.k)){this.fades.push({j:this.k,t:this.t});this.k++;
         const idx=Math.floor(this.k/this.N*36);if(idx!==this.lastNote){this.lastNote=idx;snd('pl',.75,0,{m:60+12*Math.floor(idx/5)+PENTA_UP[idx%5]});}}
       if(this.k>=this.N){this.state='win';this.end=3.4;this.tw=this.t;this.flash=1;snd('sd',1,0);snd('sh',1,0);snd('x',.8,0,{s:'boom',r:1,dry:true});
         for(let i=0;i<5;i++)this.burstAt(CX+rnd(-300,300),CY+rnd(-500,500),40,(this.h0+i*60)%360,900);}}
-    if(this.state==='win'){const v=Math.hypot(b.x,b.y)*3*dt;b.x+=Math.cos(this.a0)*v;b.y+=Math.sin(this.a0)*v;}
+    if(this.state==='win'){const aa=Math.atan2(b.y,b.x),v=Math.hypot(b.x,b.y)*3*dt;b.x+=Math.cos(aa)*v;b.y+=Math.sin(aa)*v;}
     // caméra : fixe dans le nid ; pendant la traversée la bille reste à l'écran (rayon 230 -> 380 px)
     if(this.state!=='nest'){const u=clamp((this.t-this.te)/.9,0,1),Rf=230+150*u*u*(3-2*u),d=Math.hypot(b.x,b.y);if(this.state==='run')this.s=Rf/d;}
-    b.tr.push(b.x,b.y);if(b.tr.length>44)b.tr.splice(0,2);},
+    b.tr.push(b.x,b.y);if(b.tr.length>(this.state==='run'?80:44))b.tr.splice(0,2);},
   hue(j){return (this.h0+70*Math.sin(j*.07)+j*.6+360)%360;},
   col(j,l){return `hsl(${this.hue(j)},90%,${l}%)`;},
   draw(){const s=this.s,b=this.b,left=this.N-this.k;
