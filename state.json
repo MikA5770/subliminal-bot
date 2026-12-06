@@ -1,6 +1,5 @@
 {
   "history": [
-    "grow",
     "portal",
     "war",
     "press",
@@ -19,6 +18,7 @@
     "fill",
     "escape",
     "flagwar",
+    "escape",
     "escape",
     "escape",
     "escape",
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 12,
+    "escape": 13,
     "flagwar": 1
   },
   "words": [],
@@ -137,6 +137,16 @@
       "hook": "It breaks 2,635 rings at once. Wait for it",
       "tune": "birthday",
       "theme": "sunset"
+    },
+    {
+      "n": 3000,
+      "brk": "duck",
+      "wall": "kiss",
+      "fin_s": "",
+      "pal": 4,
+      "hook": "It breaks 415 rings at once. Wait for it",
+      "tune": "turkish",
+      "theme": "sky"
     }
   ]
 }
