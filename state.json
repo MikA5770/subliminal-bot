@@ -1,6 +1,5 @@
 {
   "history": [
-    "portal",
     "war",
     "press",
     "glass",
@@ -18,6 +17,7 @@
     "fill",
     "escape",
     "flagwar",
+    "escape",
     "escape",
     "escape",
     "escape",
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 13,
+    "escape": 14,
     "flagwar": 1
   },
   "words": [],
@@ -147,6 +147,16 @@
       "hook": "It breaks 415 rings at once. Wait for it",
       "tune": "turkish",
       "theme": "sky"
+    },
+    {
+      "n": 4000,
+      "brk": "cow",
+      "wall": null,
+      "fin_s": "giggle",
+      "pal": 3,
+      "hook": "Every ring it breaks goes MOO. There are 4,000",
+      "tune": "elise",
+      "theme": "night"
     }
   ]
 }
