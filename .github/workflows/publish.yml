@@ -55,10 +55,22 @@ jobs:
           if [ "$PUBLISH" != "true" ]; then ARGS="$ARGS --no-state"; fi
           python bot/generate.py $ARGS
 
-      - name: Garder une copie téléchargeable de la vidéo
-        uses: actions/upload-artifact@v6
+      - name: Préparer la vidéo à télécharger (mp4 direct, sans zip)
+        run: |
+          F=$(ls out/*_tiktok_fit.mp4 2>/dev/null | head -1); [ -n "$F" ] || F=$(ls out/*_tiktok.mp4 2>/dev/null | head -1); [ -n "$F" ] || F=$(ls out/*.mp4 | head -1)
+          mkdir -p dl && cp "$F" "dl/$(basename "${F%.mp4}" | sed 's/_fit$//').mp4"
+
+      - name: Vidéo téléchargeable (mp4, s'ouvre directement)
+        uses: actions/upload-artifact@v7
         with:
-          name: video
+          path: dl/*.mp4
+          archive: false
+          retention-days: 7
+
+      - name: Garder tous les fichiers (zip)
+        uses: actions/upload-artifact@v7
+        with:
+          name: tout
           path: out/
           retention-days: 7
 
