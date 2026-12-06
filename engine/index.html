@@ -1568,7 +1568,7 @@ sims.tinyhole={name:'30 · Tiny hole',hook:'1 tiny hole. Wait for it...',inst:'g
     const R0s=(this.k<this.N?this.rad(this.k)*s:2400)-3;
     const ng=ctx.createRadialGradient(CX,CY-R0s*.3,0,CX,CY,R0s);ng.addColorStop(0,'#1a1538');ng.addColorStop(1,'#07061a');
     ctx.beginPath();ctx.arc(CX,CY,Math.min(R0s,2400),0,TAU);ctx.fillStyle=ng;ctx.fill();
-    if(this.state==='nest'){// bords du tout petit trou : deux points lumineux
+    if(this.state==='nest'&&!this.phases){// bords du tout petit trou : deux points lumineux
       const gc=this.ang(0,this.t),r=this.rad(0)*s;for(const sg of[-1,1]){const a=gc+sg*this.g0/2;glowBall(CX+Math.cos(a)*r,CY+Math.sin(a)*r,5,'#ffffff',22);}}
     // étincelles
     ctx.globalCompositeOperation='lighter';for(const p of this.sparks){ctx.globalAlpha=p.l;ctx.fillStyle=`hsl(${p.h},90%,75%)`;ctx.beginPath();ctx.arc(p.x,p.y,2.5+p.l*2,0,TAU);ctx.fill();}
@@ -1580,12 +1580,64 @@ sims.tinyhole={name:'30 · Tiny hole',hook:'1 tiny hole. Wait for it...',inst:'g
     ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor=this.col(this.k,60);ctx.shadowBlur=26;ctx.fillStyle='#fff';
     ctx.font=`700 ${left>999?92:104}px ${FONT}`;ctx.fillText(left.toLocaleString('en-US'),CX,CY-6);ctx.shadowBlur=0;
     ctx.font=`600 26px ${FONT}`;ctx.letterSpacing='8px';ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillText('RINGS',CX+4,CY+62);
-    if(this.state==='nest'){const p=.5+.5*Math.sin(this.t*4);ctx.font=`600 30px ${FONT}`;ctx.letterSpacing='10px';ctx.fillStyle=`rgba(255,255,255,${.35+.5*p})`;ctx.fillText('WAIT FOR IT',CX+5,CY+150);}
+    if(this.state==='nest'&&!this.phases){const p=.5+.5*Math.sin(this.t*4);ctx.font=`600 30px ${FONT}`;ctx.letterSpacing='10px';ctx.fillStyle=`rgba(255,255,255,${.35+.5*p})`;ctx.fillText('WAIT FOR IT',CX+5,CY+150);}
     ctx.restore();
     if(this.flash>0){ctx.fillStyle=`rgba(255,255,255,${this.flash*.35})`;ctx.fillRect(-W,-H,3*W,3*H);}
     if(this.state==='win')popBig('ESCAPED!',CY-560,130,'#ffffff');},
   info(){return{state:this.state,left:this.N-this.k,total:this.N,dur:+this.t.toFixed(1),te:+this.te.toFixed(2),tw:this.tw};}
 };
+
+/* ---------- Format : Musique (pour les musiques perso) : même univers que Tiny hole, mais en phases lentes.
+   Nid 5-6 s (la bille rebondit lentement, ne passe dans aucun trou) -> traversée 5-6 s (les cercles alignent leur trou sur sa
+   route, elle file en spirale) -> retour dans le nid (plus grand) -> etc. Quasi aucun bruitage : la musique (nette pendant les
+   traversées, étouffée dans le nid) fait tout. ---------- */
+sims.musique=Object.assign({},sims.tinyhole,{name:'31 · Musique',hook:'Sound on',
+  init(){const N=OPT('n')||600,Q=1.03,R0=100;
+    Object.assign(this,{phases:1,N,Q,R0,RS:260,V:OPT('speed')||620,c:OPT('c')||.72,Drun:[5,6],Dnest:[4.5,5.5],k:0,rot:0,sp:rnd(.3,.45)*(rand()<.5?-1:1),
+      g0:.3,g1:.3,h0:rnd(0,360),state:'nest',t:0,ts:1,flash:0,te:0,fades:[],sparks:[],nb:0,Rf:260,lockT:[],lockD:[],lockA:[],jend:0});
+    this.T0=OPT('first')||rnd(3,4);
+    this.gaps=[];this.sps=[];for(let j=0;j<N;j++){this.gaps.push(rnd(0,TAU));this.sps.push((j%2?1:-1)*rnd(.12,.45));}this.sps[0]=this.sp;
+    this.s=this.RS/R0;this.br=16/this.s;this.tr0=0;
+    const q=this.gaps[0]+Math.PI+rnd(-.6,.6),v=this.V/this.s;this.b={x:0,y:0,vx:Math.cos(q)*v,vy:Math.sin(q)*v,tr:[]};},
+  // trou du cercle j : rotation libre, ou « verrouillé » vers un angle donné pendant une traversée
+  ang(j,t){const base=this.gaps[j]+this.sps[j]*t;if(this.lockT[j]===undefined)return base;const u=clamp((t-this.lockT[j])/this.lockD[j],0,1),e=u*u*(3-2*u);
+    return base+e*this.ad(this.lockA[j]-base);},
+  brw(){return 16*this.rad(this.k)/this.RS;},
+  steer(){const b=this.b,R=Math.hypot(b.x,b.y),sp=Math.hypot(b.vx,b.vy),nx=b.x/R,ny=b.y/R;let best=null,bs=1e9;const want=this.t>=this.T0,edge=this.g1/2,tq0=rnd(-.4,.4);
+    for(let tq=-.9;tq<=.9001;tq+=.006){const c=Math.cos(tq),sn=Math.sin(tq),vx=(b.vx*c-b.vy*sn)/sp,vy=(b.vx*sn+b.vy*c)/sp;if(vx*nx+vy*ny>-.3)continue;
+      const L=-2*(b.x*vx+b.y*vy),T=L/sp,df=Math.abs(this.ad(Math.atan2(b.y+vy*L,b.x+vx*L)-this.ang(this.k,this.t+T)));let sc;
+      if(want)sc=df<edge*.4?Math.abs(tq-tq0)*.01:10+df;else{if(df<edge+.08)continue;sc=Math.abs(tq-tq0);}
+      if(sc<bs){bs=sc;best=[vx*sp,vy*sp];}}
+    if(best){b.vx=best[0];b.vy=best[1];}},
+  startRun(a,d){const b=this.b;this.state='run';this.te=this.t;this.a0=a;this.w=(rand()<.5?-1:1)*rnd(.8,1.2);snd('m',1,0);
+    const n=Math.round(this.c*rnd(...this.Drun)/Math.log(this.Q)),left=this.N-this.k;this.jend=left<=n*1.5?this.N:this.k+n;
+    for(let j=this.k+1;j<Math.min(this.jend+1,this.N);j++){const tj=Math.max(.05,Math.log(this.rad(j)/d)/this.c);this.lockT[j]=this.t;this.lockD[j]=tj;
+      this.lockA[j]=this.a0+this.w*tj+(j===this.jend?Math.PI:0);}// le dernier cercle de la série garde son trou à l'opposé : rebond
+    this.burstAt(b.x*this.s+CX,b.y*this.s+CY,18,this.hue(this.k),420);},
+  step(dt0){if(!this.m0){this.m0=1;snd('m',0,0);}const dt=dt0;this.t+=dt;this.flash=Math.max(0,this.flash-dt*2.5);
+    for(const p of this.sparks){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.97;p.vy*=.97;p.l-=dt*1.4;}this.sparks=this.sparks.filter(p=>p.l>0);
+    this.fades=this.fades.filter(f=>this.t-f.t<.35);
+    const b=this.b;
+    if(this.state==='nest'){this.Rf+=(this.RS-this.Rf)*Math.min(1,dt*2.5);this.s=this.Rf/this.rad(this.k);
+      const sub=6,h=dt/sub,br=this.brw(),Rw=this.rad(this.k)-br;
+      for(let q=0;q<sub;q++){b.x+=b.vx*h;b.y+=b.vy*h;const d=Math.hypot(b.x,b.y);
+        if(d>=Rw){const a=Math.atan2(b.y,b.x),df=Math.abs(this.ad(a-this.ang(this.k,this.t)));
+          if(df<this.g1/2-.04&&this.t>=this.T0){this.startRun(a,d);break;}
+          const nx=b.x/d,ny=b.y/d,dot=b.vx*nx+b.vy*ny;if(dot>0){b.vx-=2*dot*nx;b.vy-=2*dot*ny;}b.x=nx*Rw;b.y=ny*Rw;this.steer();
+          snd('pl',.1,.05,{m:[79,84,86,91][this.nb++%4]});}}}// à peine un « tic »
+    if(this.state==='run'){this.Rf+=(380-this.Rf)*Math.min(1,dt*2);
+      const d=Math.hypot(b.x,b.y),nd=d*Math.exp(this.c*dt),aa=this.a0+this.w*(this.t-this.te);b.x=Math.cos(aa)*nd;b.y=Math.sin(aa)*nd;this.s=this.Rf/nd;
+      while(this.k<Math.min(this.jend,this.N)&&nd>=this.rad(this.k)){this.fades.push({j:this.k,t:this.t});this.k++;}
+      if(this.k>=this.N){this.state='win';this.end=4;this.tw=this.t;this.flash=.6;snd('sh',.35,0);
+        for(let i=0;i<5;i++)this.burstAt(CX+rnd(-300,300),CY+rnd(-500,500),30,(this.h0+i*60)%360,700);}
+      else if(this.k===this.jend&&nd+this.brw()>=this.rad(this.k)){// mur plein : retour dans le nid (plus grand)
+        const nx=Math.cos(aa),ny=Math.sin(aa),R=this.rad(this.k)-this.brw();b.x=nx*R;b.y=ny*R;
+        const q=Math.atan2(-ny,-nx)+rnd(-.5,.5),v=this.V*this.rad(this.k)/this.RS;b.vx=Math.cos(q)*v;b.vy=Math.sin(q)*v;
+        this.state='nest';this.T0=this.t+rnd(...this.Dnest);snd('m',0,0);this.steer();}}
+    if(this.state==='win'){const aa=Math.atan2(b.y,b.x),v=Math.hypot(b.x,b.y)*2*dt;b.x+=Math.cos(aa)*v;b.y+=Math.sin(aa)*v;}
+    b.tr.push(b.x,b.y);if(b.tr.length>(this.state==='run'?90:50))b.tr.splice(0,2);},
+  info(){return{state:this.state,left:this.N-this.k,total:this.N,dur:+this.t.toFixed(1),tw:this.tw};}
+});
 
 /* ---------- Format : ovale troué (chaque balle qui passe par le trou devient 2) ---------- */
 sims.oval={name:'19 · Oval hole',hook:'Every ball through the hole becomes 2. Can the oval hold them?',inst:'marimba',mel:'run',

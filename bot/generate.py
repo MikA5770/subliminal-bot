@@ -52,7 +52,14 @@ SHAPES = json.loads((Path(__file__).parent / "shapes.json").read_text())
 ONLY_MODES = ["escape"]
 
 
+def has_user_music():
+    return os.environ.get("MUSIC") != "off" and MUSIC_DIR.is_dir() and any(f.suffix.lower() in MUSIC_EXT for f in MUSIC_DIR.iterdir())
+
+
 def pick_mode(state, forced=None):
+    # avec des musiques perso : format « musique » (lent, sans bruitages, la musique nette pendant les traversées)
+    if forced in (None, "", "escape", "tinyhole") and has_user_music():
+        return "musique"
     if forced:
         return forced
     if state.get("next_mode"):  # format demandé pour le prochain épisode (une seule fois)
@@ -157,7 +164,7 @@ def pick_options(mode, state):
                                           f"Turn your sound on. Every hit is a {ANIMALS[animal]}"])
     if mode == "escape":
         escape_options(opts, state)
-    if mode in ("escape", "tinyhole"):
+    if mode in ("escape", "tinyhole", "musique"):
         um = pick_user_music(state)
         if um:
             opts.update(um)
@@ -405,7 +412,7 @@ def mix_user_music(wav, music, start, marks, dur):
     E = f"min(1,{env})"
     tmp = wav.with_suffix(".mix.wav")
     filt = (f"[1:a]atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=stereo,asplit[c][m];"
-            f"[m]lowpass=f=380,lowpass=f=380,volume=0.55,volume='1-{E}':eval=frame[mm];"
+            f"[m]lowpass=f=900,volume=0.72,volume='1-{E}':eval=frame[mm];"
             f"[c]volume=1.25,volume='{E}':eval=frame[cc];"
             f"[0:a]volume=0.75[fx];[fx][mm][cc]amix=inputs=3:normalize=0:duration=first,"
             f"afade=t=out:st={max(0, dur - .8):.3f}:d=0.8,alimiter=limit=0.89")

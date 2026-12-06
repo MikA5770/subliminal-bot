@@ -15,7 +15,7 @@ on:
         description: "Forcer un format (vide = choix automatique)"
         type: choice
         default: ""
-        options: ["", escape, tinyhole, fill, flagwar, clubwar, oval, portal, battle, rings, multiply, grow, trail, war, reveal, maze, flags, piano, glass, pendulum, bricks, split, overflow, crusher, press, grinder, stamps, twin, blender, hunters, spinners, chompers]
+        options: ["", escape, tinyhole, musique, fill, flagwar, clubwar, oval, portal, battle, rings, multiply, grow, trail, war, reveal, maze, flags, piano, glass, pendulum, bricks, split, overflow, crusher, press, grinder, stamps, twin, blender, hunters, spinners, chompers]
 
 permissions:
   contents: write
