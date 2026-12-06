@@ -168,7 +168,7 @@ def pick_options(mode, state):
     elif mode == "glass":
         opts["inst"] = random.choice(["glass", "musicbox", "kalimba"])
         opts["mel"] = random.choice([x for x in MELODIES if x not in ("run", "canon")])
-    elif mode != "escape":
+    elif mode not in ("escape", "tinyhole"):
         opts["mel"] = random.choice(MELODIES)
     if mode == "reveal":
         fresh = [w for w in SECRET_WORDS if w not in state["words"][-20:]]
