@@ -39,6 +39,7 @@ ANIMALS = {"duck": "duck", "cat": "cat", "dog": "dog", "goat": "goat", "cow": "c
 TUNES = {"elise": "Für Elise", "ode": "Ode to Joy", "jingle": "Jingle Bells", "turkish": "Turkish March", "mountain": "In the Hall of the Mountain King",
          "birthday": "Happy Birthday", "merry": "We Wish You a Merry Christmas", "entertainer": "The Entertainer", "twinkle": "Twinkle Twinkle",
          "canon": "Canon in D", "nachtmusik": "Eine kleine Nachtmusik"}
+TUNES.update({"swan": "Swan Lake", "habanera": "Carmen – Habanera", "cancan": "Can-Can", "tell": "William Tell Overture", "danube": "The Blue Danube", "spring": "Vivaldi – Spring", "moonlight": "Moonlight Sonata", "bridal": "Here Comes the Bride", "valkyries": "Ride of the Valkyries", "funeral": "Chopin – Funeral March", "bumblebee": "Flight of the Bumblebee", "toccata": "Bach – Toccata in D minor", "jesu": "Jesu, Joy of Man's Desiring", "gymno": "Gymnopédie No.1", "mobile": "La donna è mobile", "newworld": "New World Symphony – Largo", "fifth": "Beethoven's 5th", "mozart40": "Mozart – Symphony No.40", "susanna": "Oh! Susanna", "camptown": "Camptown Races", "yankee": "Yankee Doodle", "saints": "When the Saints Go Marching In", "amazing": "Amazing Grace", "oldmac": "Old MacDonald", "rowboat": "Row, Row, Row Your Boat", "itsy": "Itsy Bitsy Spider", "clairlune": "Au clair de la lune", "alouette": "Alouette", "cucaracha": "La Cucaracha", "korobeiniki": "Korobeiniki", "sakura": "Sakura Sakura", "scarborough": "Scarborough Fair", "deckhalls": "Deck the Halls", "silent": "Silent Night", "tannenbaum": "O Christmas Tree", "carolbells": "Carol of the Bells", "pont": "Sur le pont d'Avignon", "weasel": "Pop Goes the Weasel"})
 FUN_MODES = {"rings", "escape", "grow", "pendulum", "bricks", "overflow", "fill", "split", "crusher", "press", "grinder",
              "stamps", "twin", "blender", "hunters", "spinners", "chompers"}
 # formats abandonnés : les moins likés sur la chaîne (likes pour 100 vues)
@@ -105,8 +106,7 @@ def escape_options(opts, state):
                  "pal": random.choice(fresh(range(5), "pal", 2)), "speed": random.choice([1900, 2000, 2100, 2200])})
     if opts["wall"] == "knock":
         opts.pop("wall")
-    tune = os.environ.get("TUNE") or random.choice(fresh(["elise", "ode", "mountain", "turkish", "entertainer", "jingle", "nachtmusik",
-                                                          "canon", "merry", "birthday", "twinkle"], "tune", 5))
+    tune = os.environ.get("TUNE") or random.choice(fresh(list(TUNES), "tune", 25))  # ~50 airs, pas de répétition sur 25 vidéos
     opts["inst"], opts["mel"] = random.choice(["marimba", "musicbox", "kalimba"]), tune
     if random.random() < .2:  # de temps en temps : rien que les bruits, sans musique
         opts["bgm"] = 0
@@ -157,6 +157,12 @@ def pick_options(mode, state):
                                           f"Turn your sound on. Every hit is a {ANIMALS[animal]}"])
     if mode == "escape":
         escape_options(opts, state)
+    if mode == "tinyhole":  # un air différent à chaque vidéo (pas de répétition sur les 25 dernières)
+        recent = state.setdefault("tunes_recent", [])
+        tune = os.environ.get("TUNE") or random.choice([t for t in TUNES if t not in recent[-25:]] or list(TUNES))
+        recent.append(tune); del recent[:-40]
+        opts["mel"], opts["inst"] = tune, random.choice(["glass", "kalimba", "musicbox", "marimba"])
+        opts["fun"] = TUNES[tune]
     if mode in ("piano", "pendulum"):
         opts["mel"] = random.choice([x for x in MELODIES if x != "run"])
     elif mode == "glass":

@@ -5,7 +5,7 @@ Pour ajouter une accroche ou un mot secret, il suffit de compléter les listes.
 
 INSTRUMENTS = ["musicbox", "marimba", "glass", "kalimba", "piano"]
 MELODIES = ["run", "elise", "ode", "twinkle", "canon", "jingle", "frere", "mary", "greensleeves",
-            "nachtmusik", "turkish", "lullaby", "minuet", "morning", "london", "auld"]
+            "nachtmusik", "turkish", "lullaby", "minuet", "morning", "london", "auld", "swan", "habanera", "cancan", "tell", "danube", "spring", "moonlight", "bridal", "valkyries", "funeral", "bumblebee", "toccata", "jesu", "gymno", "mobile", "newworld", "fifth", "mozart40", "susanna", "camptown", "yankee", "saints", "amazing", "oldmac", "rowboat", "itsy", "clairlune", "alouette", "cucaracha", "korobeiniki", "sakura", "scarborough", "deckhalls", "silent", "tannenbaum", "carolbells", "pont", "weasel", "mountain", "birthday", "merry", "entertainer"]
 SONG_NAMES = {"elise": "Für Elise", "ode": "Ode to Joy", "twinkle": "Twinkle Twinkle", "canon": "Canon in D"}
 
 SECRET_WORDS = [
