@@ -1,6 +1,5 @@
 {
   "history": [
-    "press",
     "grow",
     "portal",
     "war",
@@ -20,6 +19,7 @@
     "fill",
     "escape",
     "flagwar",
+    "escape",
     "escape",
     "escape",
     "escape",
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 11,
+    "escape": 12,
     "flagwar": 1
   },
   "words": [],
@@ -126,6 +126,16 @@
       "pal": 1,
       "hook": "Every ring it breaks goes HONK. There are 1,000",
       "tune": "entertainer",
+      "theme": "sunset"
+    },
+    {
+      "n": 10000,
+      "brk": "sheep",
+      "wall": null,
+      "fin_s": "cheer",
+      "pal": 2,
+      "hook": "It breaks 2,635 rings at once. Wait for it",
+      "tune": "birthday",
       "theme": "sunset"
     }
   ]
