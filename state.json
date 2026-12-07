@@ -1,6 +1,5 @@
 {
   "history": [
-    "war",
     "press",
     "glass",
     "pendulum",
@@ -29,7 +28,8 @@
     "escape",
     "escape",
     "escape",
-    "escape"
+    "escape",
+    "musique"
   ],
   "episodes": {
     "multiply": 2,
@@ -53,7 +53,8 @@
     "clubwar": 1,
     "oval": 1,
     "escape": 14,
-    "flagwar": 1
+    "flagwar": 1,
+    "musique": 1
   },
   "words": [],
   "battle_day": "2026-11-18",
@@ -158,5 +159,8 @@
       "tune": "elise",
       "theme": "night"
     }
+  ],
+  "music_recent": [
+    "espresso.mp3"
   ]
 }
