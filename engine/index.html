@@ -1595,19 +1595,25 @@ sims.musique=Object.assign({},sims.tinyhole,{name:'31 · Musique',hook:'Sound on
   init(){const N=OPT('n')||600,Q=1.03,R0=100;
     Object.assign(this,{phases:1,N,Q,R0,RS:260,V:OPT('speed')||620,c:OPT('c')||.72,Drun:[5,6],Dnest:[4.5,5.5],k:0,rot:0,sp:rnd(.3,.45)*(rand()<.5?-1:1),
       g0:.3,g1:.3,h0:rnd(0,360),state:'nest',t:0,ts:1,flash:0,te:0,fades:[],sparks:[],nb:0,Rf:260,lockT:[],lockD:[],lockA:[],jend:0});
-    this.T0=OPT('first')||rnd(3,4);
+    this.T0=OPT('first')||rnd(3,4);this.prevShort=false;
     // tunnels déjà en place : des séries de ~130 cercles dont les trous se suivent (légère spirale) ; tout tourne ensemble.
     // Le premier cercle d'une série a son trou ailleurs que la fin de la série précédente : c'est le mur où la bille rebondit.
     const L=Math.log(Q);this.gaps=new Array(N);this.segOf=new Array(N);this.segs=[];let k0=0,prev=null;
-    while(k0<N){let n=Math.round(this.c*rnd(...this.Drun)/L);if(N-k0<=n*1.5)n=N-k0;const tw=(rand()<.5?-1:1)*rnd(.018,.032);
-      let ps=rnd(0,TAU);if(prev!==null){ps=prev+rnd(1.6,TAU-1.6);}
-      const sg={k0,n,tw,ps};this.segs.push(sg);for(let j=k0;j<k0+n;j++){this.gaps[j]=ps+(j-k0)*tw;this.segOf[j]=this.segs.length-1;}
+    // alternance naturelle : longues séries (5-6 s de traversée) et petites séries de 1 à 10 trous entre elles
+    let shorts=0;
+    while(k0<N){const long=k0>0&&(shorts>=2||(shorts>=1&&rand()<.5))||k0===0&&rand()<.4;let n=long?Math.round(this.c*rnd(...this.Drun)/L):1+(rand()*10|0);
+      if(N-k0<=Math.round(this.c*6/L)*1.5)n=N-k0;shorts=long?0:shorts+1;const tw=(rand()<.5?-1:1)*rnd(.018,.032);
+      let ps=rnd(0,TAU);if(prev!==null){ps=prev+rnd(1.4,TAU-1.4);}
+      const sg={k0,n,tw,ps,long:n>20};this.segs.push(sg);for(let j=k0;j<k0+n;j++){this.gaps[j]=ps+(j-k0)*tw+rnd(-.045,.045);this.segOf[j]=this.segs.length-1;}
       prev=ps+(n-1)*tw;k0+=n;}
+    this.T0=this.waitFor(0,false);
     this.s=this.RS/R0;this.br=16/this.s;this.tr0=0;
     const q=this.gaps[0]+Math.PI+rnd(-.6,.6),v=this.V/this.s;this.b={x:0,y:0,vx:Math.cos(q)*v,vy:Math.sin(q)*v,tr:[]};},
   // trou du cercle j : rotation libre, ou « verrouillé » vers un angle donné pendant une traversée
   ang(j,t){return this.gaps[j]+this.sp*t;},
   brw(){return 16*this.rad(this.k)/this.RS;},
+  // temps passé dans le nid avant la prochaine série : court avant une petite série, ~5 s avant une longue après une longue
+  waitFor(k,prevShort){const sg=this.segs[this.segOf[k]];return !sg.long?rnd(1.8,2.8):(prevShort?rnd(2.5,3.5):rnd(4.5,5.5));},
   steer(){const b=this.b,R=Math.hypot(b.x,b.y),sp=Math.hypot(b.vx,b.vy),nx=b.x/R,ny=b.y/R;let best=null,bs=1e9;const want=this.t>=this.T0,edge=this.g1/2,tq0=rnd(-.4,.4);
     for(let tq=-.9;tq<=.9001;tq+=.006){const c=Math.cos(tq),sn=Math.sin(tq),vx=(b.vx*c-b.vy*sn)/sp,vy=(b.vx*sn+b.vy*c)/sp;if(vx*nx+vy*ny>-.3)continue;
       const L=-2*(b.x*vx+b.y*vy),T=L/sp,df=Math.abs(this.ad(Math.atan2(b.y+vy*L,b.x+vx*L)-this.ang(this.k,this.t+T)));let sc;
@@ -1633,13 +1639,13 @@ sims.musique=Object.assign({},sims.tinyhole,{name:'31 · Musique',hook:'Sound on
     if(this.state==='run'){this.Rf+=(380-this.Rf)*Math.min(1,dt*2);
       const d=Math.hypot(b.x,b.y),nd=d*Math.exp(this.c*dt),aa=this.a0+this.w*(this.t-this.te);b.x=Math.cos(aa)*nd;b.y=Math.sin(aa)*nd;this.s=this.Rf/nd;
       while(this.k<Math.min(this.jend,this.N)&&nd>=this.rad(this.k)){this.fades.push({j:this.k,t:this.t});this.k++;}
-      if(this.k<this.N&&this.k===this.jend&&Math.abs(this.ad(aa-this.ang(this.k,this.t)))<this.g1/2){this.jend=this.segs[this.segOf[this.k]].k0+this.segs[this.segOf[this.k]].n;}// (rare) la série suivante est dans l'axe : elle continue
+      if(this.k<this.N&&this.k===this.jend&&Math.abs(this.ad(aa-this.ang(this.k,this.t)))<this.g1/2-.02){this.jend=this.segs[this.segOf[this.k]].k0+this.segs[this.segOf[this.k]].n;}// (rare) la série suivante est dans l'axe : elle continue
       if(this.k>=this.N){this.state='win';this.end=4;this.tw=this.t;this.flash=.6;snd('sh',.35,0);
         for(let i=0;i<5;i++)this.burstAt(CX+rnd(-300,300),CY+rnd(-500,500),30,(this.h0+i*60)%360,700);}
       else if(this.k===this.jend&&nd+this.brw()>=this.rad(this.k)){// mur plein : retour dans le nid (plus grand)
         const nx=Math.cos(aa),ny=Math.sin(aa),R=this.rad(this.k)-this.brw();b.x=nx*R;b.y=ny*R;
         const q=Math.atan2(-ny,-nx)+rnd(-.5,.5),v=this.V*this.rad(this.k)/this.RS;b.vx=Math.cos(q)*v;b.vy=Math.sin(q)*v;
-        this.state='nest';this.T0=this.t+rnd(...this.Dnest);snd('m',0,0);this.steer();}}
+        const wasShort=!this.segs[this.segOf[this.k-1]].long;this.state='nest';this.T0=this.t+this.waitFor(this.k,wasShort);snd('m',0,0);this.steer();}}
     if(this.state==='win'){const aa=Math.atan2(b.y,b.x),v=Math.hypot(b.x,b.y)*2*dt;b.x+=Math.cos(aa)*v;b.y+=Math.sin(aa)*v;}
     b.tr.push(b.x,b.y);if(b.tr.length>(this.state==='run'?90:50))b.tr.splice(0,2);},
   info(){return{state:this.state,left:this.N-this.k,total:this.N,dur:+this.t.toFixed(1),tw:this.tw};}

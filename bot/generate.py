@@ -407,12 +407,13 @@ def mix_user_music(wav, music, start, marks, dur):
             opens.append((cur, t)); cur = None
     if cur is not None:
         opens.append((cur, dur))
+    opens = [(a, max(b, a + 1.0)) for a, b in opens]  # même un passage par 1 seul trou : ~1 s de musique nette
     # montée quasi instantanée (20 ms), retombée douce (150 ms)
     env = "+".join(f"clip((t-{a:.3f})/0.02,0,1)*clip(({b:.3f}-t)/0.15,0,1)" for a, b in opens) or "0"
     E = f"min(1,{env})"
     tmp = wav.with_suffix(".mix.wav")
     filt = (f"[1:a]atrim=0:{dur:.3f},asetpts=PTS-STARTPTS,aresample=44100,aformat=channel_layouts=stereo,asplit[c][m];"
-            f"[m]lowpass=f=900,volume=0.72,volume='1-{E}':eval=frame[mm];"
+            f"[m]lowpass=f=520,lowpass=f=520,volume=0.62,volume='1-{E}':eval=frame[mm];"
             f"[c]volume=1.25,volume='{E}':eval=frame[cc];"
             f"[0:a]volume=0.75[fx];[fx][mm][cc]amix=inputs=3:normalize=0:duration=first,"
             f"afade=t=out:st={max(0, dur - .8):.3f}:d=0.8,alimiter=limit=0.89")
