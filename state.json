@@ -1,6 +1,5 @@
 {
   "history": [
-    "press",
     "glass",
     "pendulum",
     "grinder",
@@ -29,6 +28,7 @@
     "escape",
     "escape",
     "escape",
+    "musique",
     "musique"
   ],
   "episodes": {
@@ -54,7 +54,7 @@
     "oval": 1,
     "escape": 14,
     "flagwar": 1,
-    "musique": 1
+    "musique": 2
   },
   "words": [],
   "battle_day": "2026-11-18",
@@ -161,6 +161,7 @@
     }
   ],
   "music_recent": [
+    "espresso.mp3",
     "espresso.mp3"
   ]
 }
