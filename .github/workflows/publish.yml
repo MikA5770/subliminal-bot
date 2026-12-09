@@ -32,6 +32,8 @@ jobs:
       PUBLISH: ${{ inputs.envoi != 'test' }}
       DRAFT: ${{ inputs.envoi == 'publier' && '0' || '1' }}
       CHROME_PATH: /usr/bin/google-chrome
+      # Plus de musique : ni morceaux du dossier musiques/, ni air de fond (seulement les bruitages)
+      MUSIC: "off"
       HANDLE: ""
       # Identifiant affiché en fond de vidéo sur chaque plateforme
       HANDLE_TIKTOK: "@subliminal.tv"

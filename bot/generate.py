@@ -115,7 +115,7 @@ def escape_options(opts, state):
         opts.pop("wall")
     tune = os.environ.get("TUNE") or random.choice(fresh(list(TUNES), "tune", 25))  # ~50 airs, pas de répétition sur 25 vidéos
     opts["inst"], opts["mel"] = random.choice(["marimba", "musicbox", "kalimba"]), tune
-    if random.random() < .2:  # de temps en temps : rien que les bruits, sans musique
+    if os.environ.get("MUSIC") == "off" or random.random() < .2:  # MUSIC=off ou de temps en temps : rien que les bruits, sans musique
         opts["bgm"] = 0
     N = f"{n:,}"
     hooks = [f"{N} rings. {N} {cry}S", f"Every ring it breaks goes {cry}. There are {N}", f"1 ball vs {N} rings. Sound on",
