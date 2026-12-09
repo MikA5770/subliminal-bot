@@ -1,6 +1,5 @@
 {
   "history": [
-    "spinners",
     "chompers",
     "pendulum",
     "overflow",
@@ -29,7 +28,8 @@
     "musique",
     "musique",
     "musique",
-    "battle"
+    "battle",
+    "musique"
   ],
   "episodes": {
     "multiply": 2,
@@ -54,7 +54,7 @@
     "oval": 1,
     "escape": 14,
     "flagwar": 1,
-    "musique": 4
+    "musique": 5
   },
   "words": [],
   "battle_day": "2026-12-09",
@@ -161,6 +161,7 @@
     }
   ],
   "music_recent": [
+    "espresso.mp3",
     "espresso.mp3",
     "espresso.mp3",
     "espresso.mp3",
