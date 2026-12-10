@@ -1,6 +1,5 @@
 {
   "history": [
-    "chompers",
     "pendulum",
     "overflow",
     "fill",
@@ -29,12 +28,13 @@
     "musique",
     "musique",
     "battle",
-    "musique"
+    "musique",
+    "battle"
   ],
   "episodes": {
     "multiply": 2,
     "grow": 2,
-    "battle": 2,
+    "battle": 3,
     "pendulum": 3,
     "flags": 2,
     "crusher": 2,
@@ -57,7 +57,7 @@
     "musique": 5
   },
   "words": [],
-  "battle_day": "2026-12-09",
+  "battle_day": "2026-12-10",
   "escape_recent": [
     {
       "n": 4015,
