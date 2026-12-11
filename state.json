@@ -1,6 +1,5 @@
 {
   "history": [
-    "overflow",
     "fill",
     "split",
     "clubwar",
@@ -29,6 +28,7 @@
     "battle",
     "musique",
     "battle",
+    "escape",
     "escape"
   ],
   "episodes": {
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 15,
+    "escape": 16,
     "flagwar": 1,
     "musique": 5
   },
@@ -168,6 +168,16 @@
       "hook": "It breaks 1,258 rings at once. Wait for it",
       "tune": "camptown",
       "theme": "sunset"
+    },
+    {
+      "n": 1002,
+      "brk": "boing",
+      "wall": "squeak",
+      "fin_s": "",
+      "pal": 1,
+      "hook": "Can 1 ball break 1,002 rings?",
+      "tune": "tell",
+      "theme": "mint"
     }
   ],
   "music_recent": [
