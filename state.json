@@ -1,6 +1,5 @@
 {
   "history": [
-    "fill",
     "split",
     "clubwar",
     "oval",
@@ -29,6 +28,7 @@
     "musique",
     "battle",
     "escape",
+    "escape",
     "escape"
   ],
   "episodes": {
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 16,
+    "escape": 17,
     "flagwar": 1,
     "musique": 5
   },
@@ -178,6 +178,16 @@
       "hook": "Can 1 ball break 1,002 rings?",
       "tune": "tell",
       "theme": "mint"
+    },
+    {
+      "n": 5000,
+      "brk": "cat",
+      "wall": "plop",
+      "fin_s": "rooster",
+      "pal": 0,
+      "hook": "5,000 rings. 5,000 MEOWS",
+      "tune": "deckhalls",
+      "theme": "dusk"
     }
   ],
   "music_recent": [
