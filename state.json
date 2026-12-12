@@ -1,6 +1,5 @@
 {
   "history": [
-    "clubwar",
     "oval",
     "chompers",
     "fill",
@@ -29,6 +28,7 @@
     "escape",
     "escape",
     "escape",
+    "escape",
     "escape"
   ],
   "episodes": {
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 18,
+    "escape": 19,
     "flagwar": 1,
     "musique": 5
   },
@@ -198,6 +198,16 @@
       "hook": "Wait for +466 in ONE shot",
       "tune": "canon",
       "theme": "sky"
+    },
+    {
+      "n": 10000,
+      "brk": "frog",
+      "wall": "boing",
+      "fin_s": "airhorn",
+      "pal": 1,
+      "hook": "1 ball vs 10,000 rings. Sound on",
+      "tune": "yankee",
+      "theme": "mint"
     }
   ],
   "music_recent": [
