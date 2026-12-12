@@ -1,6 +1,5 @@
 {
   "history": [
-    "split",
     "clubwar",
     "oval",
     "chompers",
@@ -29,6 +28,7 @@
     "battle",
     "escape",
     "escape",
+    "escape",
     "escape"
   ],
   "episodes": {
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 17,
+    "escape": 18,
     "flagwar": 1,
     "musique": 5
   },
@@ -188,6 +188,16 @@
       "hook": "5,000 rings. 5,000 MEOWS",
       "tune": "deckhalls",
       "theme": "dusk"
+    },
+    {
+      "n": 1500,
+      "brk": "giggle",
+      "wall": "bonk",
+      "fin_s": "cheer",
+      "pal": 2,
+      "hook": "Wait for +466 in ONE shot",
+      "tune": "canon",
+      "theme": "sky"
     }
   ],
   "music_recent": [
