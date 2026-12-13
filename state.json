@@ -1,6 +1,5 @@
 {
   "history": [
-    "chompers",
     "fill",
     "escape",
     "flagwar",
@@ -29,6 +28,7 @@
     "escape",
     "escape",
     "escape",
+    "escape",
     "escape"
   ],
   "episodes": {
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 20,
+    "escape": 21,
     "flagwar": 1,
     "musique": 5
   },
@@ -218,6 +218,16 @@
       "hook": "7,709 SEAGULLS in 30 seconds",
       "tune": "swan",
       "theme": "sunset"
+    },
+    {
+      "n": 1020,
+      "brk": "chicken",
+      "wall": null,
+      "fin_s": "rooster",
+      "pal": 3,
+      "hook": "It breaks 159 rings at once. Wait for it",
+      "tune": "bridal",
+      "theme": "ocean"
     }
   ],
   "music_recent": [
