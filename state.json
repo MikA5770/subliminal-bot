@@ -1,6 +1,5 @@
 {
   "history": [
-    "fill",
     "escape",
     "flagwar",
     "escape",
@@ -23,6 +22,7 @@
     "battle",
     "musique",
     "battle",
+    "escape",
     "escape",
     "escape",
     "escape",
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 21,
+    "escape": 22,
     "flagwar": 1,
     "musique": 5
   },
@@ -227,6 +227,16 @@
       "pal": 3,
       "hook": "It breaks 159 rings at once. Wait for it",
       "tune": "bridal",
+      "theme": "ocean"
+    },
+    {
+      "n": 3000,
+      "brk": "slide",
+      "wall": "squeak",
+      "fin_s": "",
+      "pal": 1,
+      "hook": "1 ball vs 3,000 rings. Sound on",
+      "tune": "twinkle",
       "theme": "ocean"
     }
   ],
