@@ -1,6 +1,5 @@
 {
   "history": [
-    "escape",
     "flagwar",
     "escape",
     "escape",
@@ -22,6 +21,7 @@
     "battle",
     "musique",
     "battle",
+    "escape",
     "escape",
     "escape",
     "escape",
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 22,
+    "escape": 23,
     "flagwar": 1,
     "musique": 5
   },
@@ -238,6 +238,16 @@
       "hook": "1 ball vs 3,000 rings. Sound on",
       "tune": "twinkle",
       "theme": "ocean"
+    },
+    {
+      "n": 1525,
+      "brk": "dog",
+      "wall": "boing",
+      "fin_s": "donkey",
+      "pal": 2,
+      "hook": "Wait for +202 in ONE shot",
+      "tune": "fifth",
+      "theme": "rose"
     }
   ],
   "music_recent": [
