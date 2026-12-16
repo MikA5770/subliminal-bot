@@ -12,14 +12,14 @@
     "escape",
     "escape",
     "escape",
+    "musique",
+    "musique",
+    "musique",
+    "musique",
+    "battle",
+    "musique",
+    "battle",
     "escape",
-    "musique",
-    "musique",
-    "musique",
-    "musique",
-    "battle",
-    "musique",
-    "battle",
     "escape",
     "escape",
     "escape",
@@ -52,7 +52,7 @@
     "fill": 2,
     "clubwar": 1,
     "oval": 1,
-    "escape": 24,
+    "escape": 25,
     "flagwar": 1,
     "musique": 5
   },
@@ -258,6 +258,16 @@
       "hook": "1 ball vs 4,096 rings. Sound on",
       "tune": "rowboat",
       "theme": "sky"
+    },
+    {
+      "n": 1500,
+      "brk": "bonk",
+      "wall": "plop",
+      "fin_s": "giggle",
+      "pal": 4,
+      "hook": "It breaks 204 rings at once. Wait for it",
+      "tune": "weasel",
+      "theme": "dusk"
     }
   ],
   "music_recent": [
